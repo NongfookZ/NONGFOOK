@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>จำลองเฟรม Mini LF Alura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday-pro: a camera-crew tool finished like a monitor bezel
+   IDEA a director's monitor on a lens-test bench, with a true-scale sensor map under it
+   PICTURE the dusk street frame (vignette live) and a map of every sensor mode inside the lens image circle
+   COLOUR near-black graphite ground, warm paper ink, tally red for selection, cyan frame lines, traffic-light status
+   TYPE Barlow Condensed for numbers and title, IBM Plex Sans Thai for text
+   LAYOUT laptop: monitor 2/3 + rack 1/3, readouts and coverage bar under monitor, then map band, mode list; phone: stacked */
+:root{color-scheme:dark;--bg:#0d0e10;--panel:#15171a;--panel2:#1c1f23;--edge:#2a2e34;--ink:#efece6;--mute:#a19e98;--red:#ff4b3e;--cyan:#74d9ea;--ok:#62d58f;--warn:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.4vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.num{font-family:"Barlow Condensed","IBM Plex Sans Thai",sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--cyan)}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;margin:0 0 6px;font-weight:600}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="learnnav" aria-label="นำทางหน้าเรียนรู้">
+  <a class="learnnav-home" href="../admin.html">← หลังร้าน</a>
+  <div class="learnnav-pages">
+    <a href="hdd-guide.html">HDD vs SSD</a>
+    <a href="fps-shutter.html">FPS &amp; Shutter</a>
+    <a href="lens-coverage.html" aria-current="page">เลนส์ &amp; ขอบมืด</a>
+  </div>
+</nav>
+<style>
+.learnnav{position:sticky;top:0;z-index:999;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:#14161a;border-bottom:1px solid #2a2e34;font:500 14px "IBM Plex Sans Thai",system-ui,sans-serif}
+.learnnav a{color:#efece6;text-decoration:none;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.learnnav a:hover{background:#2a2e34}
+.learnnav-home{color:#74d9ea!important;font-weight:600}
+.learnnav-pages{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.learnnav-pages a[aria-current="page"]{background:#ff4b3e;color:#1a0806;font-weight:700}
+@media(max-width:600px){.learnnav{justify-content:center}.learnnav-home{order:-1;width:100%;text-align:center}}
+</style>
+
+<style>
+.top{padding-bottom:6px}
+h1{font:600 clamp(34px,5vw,52px)/1.05 "Barlow Condensed","IBM Plex Sans Thai",sans-serif;margin:0 0 8px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1 i{width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 0 5px color-mix(in srgb,var(--red) 22%,transparent);animation:blink 1.8s infinite}
+h1 span{color:var(--mute);font-weight:500}
+@keyframes blink{50%{opacity:.3}}
+.lede{color:var(--mute);margin:0;max-width:72ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{border:1px solid var(--edge);background:var(--panel);border-radius:999px;padding:3px 14px;font-size:14px;color:var(--mute)}
+.chip b{color:var(--ink);font-weight:500;margin-right:6px;font-size:18px}
+</style>
+<header class="band top"><div class="wrap">
+  <h1><i aria-hidden="true"></i>ALEXA Mini LF <span>+ Alura 18-80</span></h1>
+  <p class="lede">เลือก sensor mode แล้วหมุนซูมเลนส์ ดูว่ามุมรับภาพกว้างแค่ไหน และขอบมืดจาก image circle ของเลนส์ Super 35 จะหายไปที่ระยะซูมเท่าไร</p>
+  <div class="chips">
+    <span class="chip"><b class="num">T2.6</b>คงที่ทุกระยะซูม</span>
+    <span class="chip"><b class="num">31.5 mm</b>image circle (Super 35)</span>
+    <span class="chip"><b class="num">36.70 × 25.54</b>เซนเซอร์ LF Open Gate</span>
+    <span class="chip"><b class="num">PL</b>mount</span>
+  </div>
+</div></header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding-top:12px}
+@media(min-width:900px){.stage{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)}}
+.mon{background:#08090a;border:1px solid var(--edge);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:14px}
+.screen{position:relative;aspect-ratio:16/10;width:100%;display:flex;align-items:center;justify-content:center;background:#000;border-radius:8px;border:1px solid #1a1c1f}
+.frame{position:relative}
+.frame canvas{display:block}
+.hud{position:absolute;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 3px #000;font-size:14px}
+.hud>*{position:absolute;white-space:nowrap}
+.hud .tl{top:9px;left:11px;display:flex;align-items:center;gap:8px}
+.hud .tl i{width:9px;height:9px;border-radius:50%;background:var(--red);animation:blink 1.8s infinite}
+.hud .tr{top:4px;right:11px;font-size:30px;font-weight:600;line-height:1.2}
+.hud .bl{bottom:9px;left:11px}.hud .br{bottom:9px;right:11px}
+.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.6em,1fr));gap:8px;padding:0 4px}
+.cell{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 12px}
+.cell small{display:block;color:var(--mute);font-size:13px}
+.cell b{font-size:26px;font-weight:600;white-space:nowrap;line-height:1.2}
+.cov{padding:0 4px}
+.cov h3{font-size:14px;color:var(--mute);font-weight:400;margin:0 0 8px}
+.covwrap{position:relative;height:44px;margin-top:4px}
+.covbar{position:absolute;left:0;right:0;top:12px;height:12px;border-radius:6px;opacity:.9}
+.covmark{position:absolute;top:2px;width:3px;height:32px;margin-left:-1.5px;background:#fff;border-radius:2px;box-shadow:0 0 0 3px rgba(0,0,0,.5)}
+.covtick{position:absolute;top:28px;font-size:13px;color:var(--mute);transform:translateX(-50%)}
+.verdict{margin:0 4px 4px;border-radius:10px;padding:10px 14px;font-size:15px;border:1px solid}
+.v-ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.v-warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.v-bad{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.rack{background:var(--panel);border:1px solid var(--edge);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:20px;align-self:start}
+.rack h2{font-size:18px;margin:0}
+label.l{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:14px;margin-bottom:8px}
+label.l b{color:var(--ink);font-weight:500;font-size:20px;line-height:1;white-space:nowrap}
+select{width:100%;font:16px "IBM Plex Sans Thai",sans-serif;background:var(--panel2);color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;min-height:46px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--edge)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--edge)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--ink);border:5px solid var(--red)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ink);border:5px solid var(--red)}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.presets button{font:500 17px "Barlow Condensed",sans-serif;background:var(--panel2);color:var(--ink);border:1px solid var(--edge);border-radius:8px;min-height:40px;padding:0 13px;cursor:pointer}
+.presets button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);min-height:32px}
+.chk input{width:18px;height:18px;accent-color:var(--red)}
+details.adv{border-top:1px solid var(--edge);padding-top:14px}
+details.adv summary{cursor:pointer;font-size:15px;min-height:32px}
+.hint{color:var(--mute);font-size:13px;margin:6px 0 12px}
+</style>
+<main class="band" style="padding-top:12px"><div class="wrap stage">
+  <section class="mon" aria-label="จอมอนิเตอร์จำลอง">
+    <div class="screen" id="screen">
+      <div class="frame" id="frame">
+        <canvas id="cv" role="img" aria-label="ภาพจำลองเฟรมถนนตอนเย็นตามมุมรับภาพของกล้อง"></canvas>
+        <div class="hud num" aria-hidden="true">
+          <span class="tl"><i></i><span id="hMode"></span></span>
+          <span class="tr" id="hFocal"></span>
+          <span class="bl">T2.6 · 800 ASA · 5600K · 24p</span>
+          <span class="br" id="hRes"></span>
+        </div>
+      </div>
+    </div>
+    <div class="cells">
+      <div class="cell"><small>มุมรับภาพแนวนอน</small><b class="num" id="sH">-</b></div>
+      <div class="cell"><small>มุมรับภาพแนวตั้ง</small><b class="num" id="sV">-</b></div>
+      <div class="cell"><small>Image circle ตอนนี้</small><b class="num" id="sIC">-</b></div>
+      <div class="cell"><small>เส้นทแยงเซนเซอร์</small><b class="num" id="sD">-</b></div>
+      <div class="cell"><small>เทียบ full frame</small><b class="num" id="sEq">-</b></div>
+      <div class="cell"><small>ขอบดำหายที่</small><b class="num" id="sMin">-</b></div>
+    </div>
+    <div class="cov">
+      <h3 id="covT">ช่วงซูมที่ขอบดำหาย (โหมดนี้)</h3>
+      <div class="covwrap"><div class="covbar" id="covbar"></div><div class="covmark" id="covmark"></div></div>
+    </div>
+    <div class="verdict" id="verdict" role="status"></div>
+  </section>
+
+  <aside class="rack" aria-label="ตั้งค่ากล้องและเลนส์">
+    <h2>ตั้งค่ากล้องและเลนส์</h2>
+    <div>
+      <label class="l" for="mode">Sensor mode</label>
+      <select id="mode"></select>
+    </div>
+    <div>
+      <label class="l" for="focal">Focal length <b class="num" id="fOut">18 mm</b></label>
+      <input type="range" id="focal" min="18" max="80" step="1" value="18">
+      <div class="presets" id="presets"></div>
+    </div>
+    <div>
+      <label class="chk"><input type="checkbox" id="oCircle" checked> เส้น image circle</label>
+      <label class="chk"><input type="checkbox" id="oS35"> กรอบ S35 3.2K 16:9</label>
+      <label class="chk"><input type="checkbox" id="oThirds"> เส้น rule of thirds</label>
+    </div>
+    <details class="adv">
+      <summary>ปรับค่า image circle ตามระยะซูม</summary>
+      <p class="hint">ค่าที่ 18 mm มาจากสเปก ส่วนที่ 80 mm เป็นค่าสมมติ ปรับตามผลเทสต์จริงได้ ระหว่างสองระยะนี้คิดเป็นเส้นตรง</p>
+      <label class="l" for="r18">ที่ 18 mm <b class="num" id="r18o"></b></label>
+      <input type="range" id="r18" min="28" max="46" step="0.5" value="31.5">
+      <label class="l" for="r80" style="margin-top:10px">ที่ 80 mm (สมมติ) <b class="num" id="r80o"></b></label>
+      <input type="range" id="r80" min="28" max="50" step="0.5" value="40">
+    </details>
+  </aside>
+</div></main>
+
+<style>
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:stretch}
+@media(min-width:900px){.mapgrid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.fig{position:relative;min-height:340px;height:min(62vw,460px);background:var(--panel);border:1px solid var(--edge);border-radius:18px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.read{display:flex;flex-direction:column;gap:14px;justify-content:center}
+.read p{margin:0;color:#cfccc6}
+.key{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.key span{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.key i{width:26px;height:0;border-top:3px solid var(--c)}
+.key i.d{border-top-style:dashed}
+</style>
+<section class="band" style="border-top:1px solid var(--edge)"><div class="wrap">
+  <h2>แผนผังเซนเซอร์ตามสัดส่วนจริง</h2>
+  <p class="sub">สี่เหลี่ยมคือพื้นที่รับภาพของแต่ละ sensor mode วงกลมคือแสงที่เลนส์ฉายลงมาตอนนี้ ส่วนที่สี่เหลี่ยมยื่นออกนอกวงกลมคือขอบมืด</p>
+  <div class="mapgrid">
+    <div class="fig"><svg id="map" role="img" aria-label="แผนผังขนาดเซนเซอร์ทุกโหมดเทียบกับ image circle"></svg></div>
+    <div class="read">
+      <p>ซูมเข้า วงกลมจะใหญ่ขึ้นตามค่า image circle ที่ตั้งไว้ โหมดที่ยังยื่นออกนอกวงกลมจะยังมีมุมดำ แตะเส้นสี่เหลี่ยมในแผนผังเพื่อสลับโหมด</p>
+      <p>Open Gate มีเส้นทแยง 44.71 mm เทียบกับ image circle 31.5 mm ของเลนส์ที่ 18 mm จึงต้องซูมเข้ามากหรือเปลี่ยนไปใช้โหมดที่เล็กกว่า</p>
+      <div class="key">
+        <span style="--c:var(--ok)"><i></i>ครอบคลุมเต็ม</span>
+        <span style="--c:var(--warn)"><i></i>มุมมืดเล็กน้อย</span>
+        <span style="--c:var(--red)"><i></i>vignette ชัด</span>
+        <span style="--c:var(--red)"><i class="d"></i>ขอบ image circle</span>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 9.5em;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:11px 16px;cursor:pointer;color:var(--ink);font:inherit;text-align:left;width:100%}
+.row:hover{border-color:#41464d}
+.row[aria-pressed=true]{border-color:var(--red);background:var(--panel2)}
+.row:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.row small{display:block;color:var(--mute);font-size:13px}
+.track{position:relative;height:12px;background:#0b0c0d;border-radius:6px}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.track em{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.pill{font-size:13px;border-radius:999px;padding:2px 10px;text-align:center;white-space:nowrap;border:1px solid}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto}.row .track{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="band" style="border-top:1px solid var(--edge)"><div class="wrap">
+  <h2 id="modesTitle">ทุก sensor mode</h2>
+  <p class="sub">แท่งแสดงเส้นทแยงของแต่ละโหมด เส้นขาวตั้งคือ image circle ตอนนี้ กดแถวเพื่อสลับโหมดบนจอ</p>
+  <div class="rows" id="tbl"></div>
+</div></section>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:18px 20px}
+.card h3{font-size:17px;margin:0 0 6px;font-weight:600}
+.card p,.card li{color:#cfccc6;margin:0 0 6px}
+.card ul{margin:0;padding-left:20px}
+footer{color:var(--mute);font-size:13px;border-top:1px solid var(--edge)}
+</style>
+<section class="band" style="border-top:1px solid var(--edge)"><div class="wrap">
+  <h2>สิ่งที่ภาพจำลองนี้บอกได้และบอกไม่ได้</h2>
+  <div class="cols" style="margin-top:14px">
+    <div class="card"><h3>แม่นตามสเปก</h3><p>ขนาดพื้นที่รับภาพของแต่ละโหมด และมุมรับภาพที่แต่ละ focal length คำนวณจากขนาดเซนเซอร์จริงของ Mini LF ส่วน image circle ที่ 18 mm คือ 31.5 mm ตามที่ระบุไว้สำหรับเลนส์ Alura</p></div>
+    <div class="card"><h3>เป็นค่าสมมติ</h3><p>image circle ที่ฝั่ง tele ไม่มีตัวเลขอย่างเป็นทางการ เลนส์ S35 มักมีขอบมืดลดลงเมื่อซูมเข้า แต่ลดลงแค่ไหนต้องเทสต์กับเลนส์จริง ระยะโฟกัสและ T-stop ก็มีผลด้วย</p></div>
+    <div class="card"><h3>ไม่ได้จำลอง</h3><ul><li>สี คอนทราสต์ และ flare ของเลนส์</li><li>ระยะชัดลึกและโบเก้</li><li>breathing และ distortion</li></ul></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  ข้อมูลอ้างอิง: <a href="https://www.arri.com/alexaminilf">ARRI ALEXA Mini LF technical data</a> · <a href="https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/alura-studio-zooms/arri-alura-studio-zoom-technical-data">ARRI Alura Studio Zoom technical data</a> · <a href="https://www.cinelenswiki.com/lens:arrialurazoom18-80mmt2.6">Cinelenswiki: Alura 18-80</a><br>
+  ฉากในจอเป็นภาพวาดประกอบ ไม่ใช่ภาพถ่ายจริงจากกล้อง
+</div></footer>
+
+<script>
+{
+const modes=[
+ ["4.5K LF 3:2 Open Gate",36.70,25.54,"4448 × 3096"],
+ ["4.5K LF 2.39:1",36.70,15.31,"4448 × 1856"],
+ ["4.3K LF 16:9",35.64,20.05,"3840 × 2160"],
+ ["3.8K LF 16:9 UHD",31.68,17.82,"3840 × 2160"],
+ ["2.8K LF 1:1",23.76,23.76,"2880 × 2880"],
+ ["3.4K S35 3:2",28.25,18.17,"3424 × 2202"],
+ ["3.2K S35 16:9",26.40,14.85,"3200 × 1800"],
+ ["2.8K S35 4:3",23.76,17.82,"2880 × 2160"],
+ ["2.8K S35 16:9 HD",23.76,13.37,"1920 × 1080"]];
+const $=id=>document.getElementById(id);
+const st={mode:0,f:18,r18:31.5,r80:40};
+try{Object.assign(st,JSON.parse(localStorage.getItem('mlf-alura')||'{}'))}catch(e){}
+if(!modes[st.mode])st.mode=0;
+st.f=Math.min(80,Math.max(18,+st.f||18));
+const col={ok:'#62d58f',warn:'#f2c14e',bad:'#ff4b3e'},lab={ok:'ครอบคลุมเต็ม',warn:'มุมมืดเล็กน้อย',bad:'vignette ชัด'};
+const IC=f=>st.r18+(st.r80-st.r18)*(f-18)/62;
+const cls=(d,ic)=>d<=ic?'ok':d<=ic+2.5?'warn':'bad';
+const minF=d=>d<=st.r18?18:(st.r80>st.r18&&d<=st.r80)?18+(d-st.r18)/(st.r80-st.r18)*62:null;
+const sel=$('mode');
+sel.innerHTML=modes.map((m,i)=>`<option value="${i}">${m[0]} · ${m[1].toFixed(2)} × ${m[2].toFixed(2)} mm</option>`).join('');
+$('presets').innerHTML=[18,25,35,50,65,80].map(f=>`<button type="button" data-f="${f}">${f}</button>`).join('');
+$('covbar').parentNode.insertAdjacentHTML('beforeend',[18,35,50,65,80].map(v=>`<span class="covtick num" style="left:${(v-18)/62*100}%">${v}</span>`).join(''));
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const blds=[],trees=[];
+for(let i=-16;i<=16;i++)blds.push({X:i*7+rnd()*3,Z:75+rnd()*60,w:5+rnd()*4,h:12+rnd()*28,t:rnd()});
+for(let i=-6;i<=6;i++){if(i)trees.push({X:i*4.6+rnd(),Z:20+rnd()*7,h:5+rnd()*1.6});}
+const people=[{X:0.2,Z:4.4,c:'#a8483a',h:1.76},{X:-1.9,Z:7.6,c:'#33598a',h:1.68},{X:1.7,Z:12,c:'#3c6e48',h:1.8},{X:-0.7,Z:19,c:'#7a4f8f',h:1.7}];
+const cv=$('cv'),ctx=cv.getContext('2d'),camH=1.55;
+function scene(W,H,s,f){
+  const cx=W/2,cy=H/2,P=(X,Y,Z)=>[cx+f*X/Z*s,cy-f*(Y-camH)/Z*s];
+  let g=ctx.createLinearGradient(0,0,0,cy);g.addColorStop(0,'#1b2746');g.addColorStop(.55,'#8a5a7e');g.addColorStop(1,'#f4a66c');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,cy+1);
+  const sp=P(-40,camH+9,300),sr=f*10/300*s;
+  g=ctx.createRadialGradient(sp[0],sp[1],0,sp[0],sp[1],sr*10);g.addColorStop(0,'rgba(255,232,180,.95)');g.addColorStop(.2,'rgba(255,176,104,.5)');g.addColorStop(1,'rgba(255,150,90,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,cy+1);ctx.fillStyle='#fff3d2';ctx.beginPath();ctx.arc(sp[0],sp[1],sr,0,Math.PI*2);ctx.fill();
+  blds.slice().sort((a,b)=>b.Z-a.Z).forEach(b=>{
+    const a=P(b.X-b.w/2,b.h,b.Z),c=P(b.X+b.w/2,0,b.Z),far=b.Z>105;
+    ctx.fillStyle=far?'#6c5272':'#2c2433';ctx.fillRect(a[0],a[1],c[0]-a[0],c[1]-a[1]+1);
+    ctx.fillStyle=far?'rgba(255,205,150,.55)':'rgba(255,214,150,.8)';const ww=(c[0]-a[0])*.13,wh=f*.9/b.Z*s;
+    for(let r=2;r<b.h-1;r+=2.7)for(let k=0;k<3;k++){if(((r*7+k*13+b.t*100)|0)%3===0){const q=P(b.X-b.w/2+.8+k*(b.w-1.6)/3,r+1,b.Z);ctx.fillRect(q[0],q[1],ww,wh);}}
+  });
+  g=ctx.createLinearGradient(0,cy,0,H);g.addColorStop(0,'#4a3a40');g.addColorStop(1,'#15121a');ctx.fillStyle=g;ctx.fillRect(0,cy,W,H-cy);
+  for(const [x1,x2] of [[-7,-3.3],[3.3,7]]){const q=[P(x1,0,1.5),P(x2,0,1.5),P(x2,0,300),P(x1,0,300)];ctx.fillStyle='#2b242c';ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.fill();}
+  g=ctx.createLinearGradient(0,cy,0,H);g.addColorStop(0,'rgba(255,190,120,.4)');g.addColorStop(1,'rgba(255,190,120,0)');ctx.fillStyle=g;ctx.fillRect(sp[0]-W*.1,cy,W*.2,H-cy);
+  ctx.strokeStyle='rgba(235,225,205,.55)';
+  for(let z=2;z<150;z+=6){const p1=P(0,0,z),p2=P(0,0,z+2.5);ctx.lineWidth=Math.max(1,f*.14/z*s);ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();}
+  const items=[...trees.map(t=>({k:'t',...t})),{k:'l',X:-3.7,Z:9},{k:'l',X:3.9,Z:9},{k:'l',X:-3.7,Z:26},{k:'l',X:3.9,Z:26},...people.map(p=>({k:'p',...p}))].sort((a,b)=>b.Z-a.Z);
+  for(const o of items){
+    const k=f/o.Z*s,ft=P(o.X,0,o.Z);
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(ft[0],ft[1],.45*k,.09*k,0,0,Math.PI*2);ctx.fill();
+    if(o.k==='t'){const top=P(o.X,o.h,o.Z),r=1.7*k;ctx.fillStyle='#2e2420';ctx.fillRect(ft[0]-.12*k,top[1]+r,.24*k,ft[1]-top[1]-r);ctx.fillStyle='#233a2c';ctx.beginPath();ctx.arc(top[0],top[1]+r,r,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(255,170,110,.32)';ctx.beginPath();ctx.arc(top[0]-r*.3,top[1]+r*.75,r*.6,0,Math.PI*2);ctx.fill();}
+    if(o.k==='l'){const t=P(o.X,4.4,o.Z);ctx.strokeStyle='#18171a';ctx.lineWidth=Math.max(1,.12*k);ctx.beginPath();ctx.moveTo(ft[0],ft[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();const gl=ctx.createRadialGradient(t[0],t[1],0,t[0],t[1],1.3*k);gl.addColorStop(0,'rgba(255,232,170,.95)');gl.addColorStop(1,'rgba(255,200,120,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(t[0],t[1],1.3*k,0,Math.PI*2);ctx.fill();}
+    if(o.k==='p'){const u=o.h/1.75*k;ctx.fillStyle='#1d1c24';ctx.fillRect(ft[0]-.16*u,ft[1]-.86*u,.14*u,.86*u);ctx.fillRect(ft[0]+.02*u,ft[1]-.86*u,.14*u,.86*u);
+      ctx.fillStyle=o.c;ctx.fillRect(ft[0]-.25*u,ft[1]-1.5*u,.5*u,.7*u);ctx.fillStyle='rgba(255,186,125,.65)';ctx.fillRect(ft[0]-.25*u,ft[1]-1.5*u,.1*u,.7*u);
+      ctx.fillStyle='#d3a07c';ctx.beginPath();ctx.arc(ft[0],ft[1]-1.64*u,.12*u,0,Math.PI*2);ctx.fill();ctx.fillStyle='#241912';ctx.beginPath();ctx.arc(ft[0],ft[1]-1.68*u,.125*u,Math.PI,0);ctx.fill();}
+  }
+}
+function render(){
+  const m=modes[st.mode],w=m[1],h=m[2],f=st.f,ic=IC(f),R=ic/2,d=Math.hypot(w,h),box=$('screen');
+  if(!box.clientWidth)return;
+  const bw=box.clientWidth*.97,bh=box.clientHeight*.97,asp=w/h;
+  let W=bw,H=W/asp;if(H>bh){H=bh;W=H*asp;}
+  const dpr=window.devicePixelRatio||1;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';
+  $('frame').style.width=W+'px';$('frame').style.height=H+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const s=W/w,cx=W/2,cy=H/2;
+  scene(W,H,s,f);
+  let g=ctx.createRadialGradient(cx,cy,0,cx,cy,R*s);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.7,'rgba(0,0,0,.06)');g.addColorStop(1,'rgba(0,0,0,.34)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  g=ctx.createRadialGradient(cx,cy,(R-.6)*s,cx,cy,(R+1.4)*s);g.addColorStop(0,'rgba(5,5,5,.3)');g.addColorStop(1,'rgba(5,5,5,1)');
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.arc(cx,cy,Math.max(0,(R-.6)*s),0,Math.PI*2,true);ctx.clip('evenodd');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();
+  ctx.lineWidth=1.2;
+  if($('oThirds').checked){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.beginPath();for(const t of [1/3,2/3]){ctx.moveTo(W*t,0);ctx.lineTo(W*t,H);ctx.moveTo(0,H*t);ctx.lineTo(W,H*t);}ctx.stroke();}
+  if($('oS35').checked){const a=26.4*s,b=14.85*s;ctx.strokeStyle='#74d9ea';ctx.setLineDash([8,5]);ctx.strokeRect(cx-a/2,cy-b/2,a,b);ctx.setLineDash([]);ctx.fillStyle='#74d9ea';ctx.font='500 13px "Barlow Condensed",sans-serif';ctx.fillText('S35 3.2K 16:9',cx-a/2+6,cy+b/2-6);}
+  if($('oCircle').checked){ctx.strokeStyle='rgba(255,75,62,.95)';ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(cx,cy,R*s,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
+  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.moveTo(cx-8,cy);ctx.lineTo(cx+8,cy);ctx.moveTo(cx,cy-8);ctx.lineTo(cx,cy+8);ctx.stroke();
+  const hf=2*Math.atan(w/(2*f))*180/Math.PI,vf=2*Math.atan(h/(2*f))*180/Math.PI,mf=minF(d),c=cls(d,ic);
+  $('hMode').textContent=m[0];$('hFocal').textContent=f+' mm';$('hRes').textContent=m[3];
+  $('sH').textContent=hf.toFixed(1)+'°';$('sV').textContent=vf.toFixed(1)+'°';$('sIC').textContent=ic.toFixed(1)+' mm';$('sD').textContent=d.toFixed(2)+' mm';$('sEq').textContent='≈ '+Math.round(f*43.27/d)+' mm';
+  $('sMin').textContent=mf===18?'ทุกระยะ':mf===null?'ไม่หาย':'≥ '+Math.ceil(mf)+' mm';
+  $('fOut').textContent=f+' mm';$('r18o').textContent=st.r18.toFixed(1)+' mm';$('r80o').textContent=st.r80.toFixed(1)+' mm';
+  const stops=[];for(let k=0;k<=62;k+=2)stops.push(`${col[cls(d,IC(18+k))]} ${k/62*100}%`);
+  $('covbar').style.background=`linear-gradient(90deg,${stops.join(',')})`;$('covmark').style.left=((f-18)/62*100)+'%';
+  $('covT').textContent=mf===18?'โหมดนี้ไม่มีขอบดำตลอดช่วงซูม 18 ถึง 80 mm':mf===null?'โหมดนี้ยังมีขอบดำตลอดช่วงซูม ตามค่า image circle ที่ตั้งไว้':`ขอบดำของโหมดนี้หายเมื่อซูมถึงประมาณ ${Math.ceil(mf)} mm`;
+  const v=$('verdict');v.className='verdict v-'+c;
+  v.textContent=c==='ok'?`ที่ ${f} mm โหมดนี้ไม่มีขอบมืด: image circle ${ic.toFixed(1)} mm ใหญ่กว่าเส้นทแยงเซนเซอร์ ${d.toFixed(1)} mm`:c==='warn'?`ที่ ${f} mm มุมเฟรมจะมืดลงเล็กน้อย ควรเทสต์กับเลนส์จริงก่อนใช้งาน`:`ที่ ${f} mm ยังเห็นขอบดำชัด เพราะเซนเซอร์ใหญ่กว่า image circle ราว ${(d-ic).toFixed(1)} mm ให้ซูมเข้าหรือเปลี่ยนเป็นโหมด S35`;
+  sel.value=st.mode;$('focal').value=f;$('r18').value=st.r18;$('r80').value=st.r80;
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===f));
+  $('modesTitle').textContent=`ทุก sensor mode ที่ระยะ ${f} mm`;
+  $('tbl').innerHTML=modes.map((mm,i)=>{const dd=Math.hypot(mm[1],mm[2]),cc=cls(dd,ic);return `<button type="button" class="row" data-i="${i}" aria-pressed="${i===st.mode}"><span>${mm[0]}<small class="num">${mm[1].toFixed(2)} × ${mm[2].toFixed(2)} mm · ทแยง ${dd.toFixed(2)} mm</small></span><span class="track"><i style="width:${dd/50*100}%;background:${col[cc]}"></i><em style="left:${ic/50*100}%"></em></span><span class="pill" style="color:${col[cc]};border-color:${col[cc]}">${lab[cc]}</span></button>`}).join('');
+  map();
+  try{localStorage.setItem('mlf-alura',JSON.stringify(st))}catch(e){}
+}
+function map(){
+  const sv=$('map'),W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
+  const ic=IC(st.f),R=ic/2,s=Math.min((W-24)/50,(H-64)/50),cx=W/2,cy=H/2+6,txt='font-size:13px;paint-order:stroke;stroke:#15171a;stroke-width:4px';
+  let o=`<circle cx="${cx}" cy="${cy}" r="${25*s}" fill="none" stroke="#2a2e34" stroke-dasharray="2 5"/><circle cx="${cx}" cy="${cy}" r="${R*s}" fill="rgba(255,196,130,.10)" stroke="#ff4b3e" stroke-width="1.6" stroke-dasharray="6 5"/>`;
+  const order=modes.map((m,i)=>i).sort((a,b)=>(a===st.mode)-(b===st.mode));
+  order.forEach(i=>{const m=modes[i],c=col[cls(Math.hypot(m[1],m[2]),ic)],on=i===st.mode;
+    o+=`<rect x="${cx-m[1]*s/2}" y="${cy-m[2]*s/2}" width="${m[1]*s}" height="${m[2]*s}" rx="2" fill="${on?c:'none'}" fill-opacity=".13" stroke="${c}" stroke-opacity="${on?1:.5}" stroke-width="${on?2.4:1}"/>`;});
+  modes.forEach((m,i)=>{o+=`<rect data-i="${i}" x="${cx-m[1]*s/2}" y="${cy-m[2]*s/2}" width="${m[1]*s}" height="${m[2]*s}" fill="none" stroke="transparent" stroke-width="12" pointer-events="stroke" style="cursor:pointer"><title>${m[0]}</title></rect>`;});
+  const m=modes[st.mode],ty=Math.max(16,cy-m[2]*s/2-8);
+  o+=`<text x="${cx-m[1]*s/2}" y="${ty}" fill="#efece6" style="${txt}">${m[0]} · ${m[1].toFixed(2)} × ${m[2].toFixed(2)} mm</text>`;
+  o+=`<text x="${cx}" y="${cy+R*s+20}" text-anchor="middle" fill="#ff7a6e" style="${txt}">image circle ${ic.toFixed(1)} mm ที่ ${st.f} mm</text>`;
+  sv.innerHTML=o;
+}
+sel.addEventListener('input',()=>{st.mode=+sel.value;render()});
+$('focal').addEventListener('input',e=>{st.f=+e.target.value;render()});
+$('r18').addEventListener('input',e=>{st.r18=+e.target.value;render()});
+$('r80').addEventListener('input',e=>{st.r80=+e.target.value;render()});
+['oCircle','oS35','oThirds'].forEach(id=>$(id).addEventListener('change',render));
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.f=+b.dataset.f;render()}});
+$('tbl').addEventListener('click',e=>{const b=e.target.closest('.row');if(b){st.mode=+b.dataset.i;render();$('screen').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+$('map').addEventListener('click',e=>{const r=e.target.closest('[data-i]');if(r){st.mode=+r.dataset.i;render()}});
+const ro=new ResizeObserver(()=>render());ro.observe($('screen'));
+const mro=new ResizeObserver(()=>map());mro.observe($('map'));
+if(document.fonts)document.fonts.ready.then(render);
+render();
+}
+</script>
+</body>
+</html>

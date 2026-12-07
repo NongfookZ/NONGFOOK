@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>จำลอง FPS Mini LF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday-pro: a camera-crew tool, calm and exact
+   IDEA an on-set monitor plus a shutter timing sheet
+   PICTURE a rolling wheel shot at the chosen fps and shutter, played back at project fps; blur, stutter and wagon-wheel effect visible live
+   COLOUR graphite monitor ground, warm white ink, tally red, shutter-open cyan
+   TYPE Barlow Condensed for numbers + IBM Plex Sans Thai for text
+   LAYOUT laptop: monitor 2/3 with control rack 1/3, timing strip under the monitor; phone: title, monitor, readouts, controls */
+:root{color-scheme:dark;--bg:#131416;--panel:#1c1e21;--edge:#2c2f33;--ink:#ece9e3;--mute:#9c9a95;--red:#ff4b3e;--cyan:#6fd6e8;--ok:#5fd08a;--warn:#f0c04a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.num{font-family:"Barlow Condensed","IBM Plex Sans Thai",sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--cyan)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="learnnav" aria-label="นำทางหน้าเรียนรู้">
+  <a class="learnnav-home" href="../admin.html">← หลังร้าน</a>
+  <div class="learnnav-pages">
+    <a href="hdd-guide.html">HDD vs SSD</a>
+    <a href="fps-shutter.html" aria-current="page">FPS &amp; Shutter</a>
+    <a href="lens-coverage.html">เลนส์ &amp; ขอบมืด</a>
+  </div>
+</nav>
+<style>
+.learnnav{position:sticky;top:0;z-index:999;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:#14161a;border-bottom:1px solid #2a2e34;font:500 14px "IBM Plex Sans Thai",system-ui,sans-serif}
+.learnnav a{color:#efece6;text-decoration:none;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.learnnav a:hover{background:#2a2e34}
+.learnnav-home{color:#74d9ea!important;font-weight:600}
+.learnnav-pages{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.learnnav-pages a[aria-current="page"]{background:#ff4b3e;color:#1a0806;font-weight:700}
+@media(max-width:600px){.learnnav{justify-content:center}.learnnav-home{order:-1;width:100%;text-align:center}}
+</style>
+
+<style>
+header.band{padding-bottom:12px}
+h1{font-size:clamp(28px,3.6vw,42px);line-height:1.1;margin:0 0 6px;font-weight:600;text-wrap:balance}
+.lede{color:var(--mute);margin:0;max-width:72ch}
+.tally{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:10px;vertical-align:middle;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+</style>
+<header class="band"><div class="wrap">
+  <h1><span class="tally" aria-hidden="true"></span>ALEXA Mini LF: frame rate และ shutter</h1>
+  <p class="lede">ตั้ง fps ที่ถ่าย, fps ของโปรเจกต์ และ shutter angle แล้วดูผลบนจอว่าภาพจะช้าลงแค่ไหน เบลอแค่ไหน และกระตุกหรือไม่ จอจำลองเล่นได้สูงสุดเท่า refresh rate ของจอคุณ</p>
+</div></header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding-top:8px}
+@media(min-width:900px){.stage{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)}}
+.mon{background:#0a0b0c;border:1px solid var(--edge);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.screen{position:relative;aspect-ratio:16/9;width:100%;border-radius:4px;overflow:hidden;background:#000}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;inset:0;pointer-events:none;font-size:15px;color:#fff;text-shadow:0 1px 2px #000}
+.hud span{position:absolute;white-space:nowrap}
+.hud .tl{top:8px;left:10px}.hud .tr{top:8px;right:10px}.hud .bl{bottom:8px;left:10px}.hud .br{bottom:8px;right:10px}
+.transport{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:500 15px "IBM Plex Sans Thai",sans-serif;background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+.btn:hover{border-color:#44484e}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.btn.on{background:var(--red);border-color:var(--red);color:#fff}
+.tc{margin-left:auto;font-size:20px;color:var(--mute)}
+.timing h3{font-size:14px;color:var(--mute);font-weight:400;margin:0 0 6px}
+.tfig{position:relative;height:118px}
+.tfig svg{position:absolute;inset:0;width:100%;height:100%}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.strip canvas{width:100%;aspect-ratio:16/9;border-radius:3px;background:#000;display:block}
+.strip small{display:block;color:var(--mute);font-size:13px;text-align:center}
+@media(max-width:600px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px}
+.cell{background:var(--panel);border-radius:8px;padding:8px 12px}
+.cell small{display:block;color:var(--mute);font-size:13px}
+.cell b{font-size:24px;font-weight:600;white-space:nowrap}
+.verdicts{display:flex;flex-direction:column;gap:6px}
+.verdict{border-radius:8px;padding:9px 14px;font-size:15px;border:1px solid}
+.v-ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.v-warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.v-bad{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.rack{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:18px;align-self:start}
+.rack h2{font-size:17px;margin:0;font-weight:600}
+label.l{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:14px;margin-bottom:6px}
+label.l b{color:var(--ink);font-weight:500;white-space:nowrap}
+select{width:100%;font:16px "IBM Plex Sans Thai",sans-serif;background:#111214;color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:10px 12px;min-height:44px}
+input[type=range]{width:100%;accent-color:var(--red);height:32px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{font:500 15px "Barlow Condensed",sans-serif;background:#111214;color:var(--ink);border:1px solid var(--edge);border-radius:8px;min-height:40px;padding:0 11px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.chips button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.hint{color:var(--mute);font-size:13px;margin:4px 0 0}
+</style>
+<main class="band" style="padding-top:0"><div class="wrap stage">
+  <section class="mon" aria-label="จอมอนิเตอร์จำลอง">
+    <div class="screen">
+      <canvas id="cv" role="img" aria-label="ล้อหมุนวิ่งผ่านเฟรม ถ่ายตาม fps และ shutter ที่เลือก"></canvas>
+      <div class="hud num" aria-hidden="true">
+        <span class="tl" id="hMode"></span><span class="tr" id="hFps"></span>
+        <span class="bl" id="hSh"></span><span class="br" id="hSpeed"></span>
+      </div>
+    </div>
+    <div class="transport">
+      <button class="btn on" id="play" type="button">หยุด</button>
+      <button class="btn" id="back" type="button" aria-label="ถอยหลังหนึ่งเฟรม">◀ เฟรม</button>
+      <button class="btn" id="fwd" type="button" aria-label="เดินหน้าหนึ่งเฟรม">เฟรม ▶</button>
+      <span class="tc num" id="tc">00:00:00:00</span>
+    </div>
+    <div class="cells">
+      <div class="cell"><small>ความเร็วบนจอ</small><b class="num" id="cSpeed">-</b></div>
+      <div class="cell"><small>เวลาเปิดชัตเตอร์</small><b class="num" id="cExp">-</b></div>
+      <div class="cell"><small>เหตุการณ์จริง 1 วินาที</small><b class="num" id="cDur">-</b></div>
+      <div class="cell"><small>ล้อหมุนต่อเฟรม</small><b class="num" id="cRot">-</b></div>
+    </div>
+    <div class="verdicts" id="verdicts" role="status"></div>
+    <div class="timing">
+      <h3>จังหวะชัตเตอร์ 6 เฟรมแรก: ช่องสีฟ้าคือช่วงที่ชัตเตอร์เปิดรับแสง</h3>
+      <div class="tfig"><svg id="tsvg" aria-label="แผนภาพจังหวะชัตเตอร์"></svg></div>
+      <div class="strip" id="strip"></div>
+    </div>
+  </section>
+
+  <aside class="rack" aria-label="ตั้งค่า">
+    <h2>ตั้งค่ากล้อง</h2>
+    <div>
+      <label class="l" for="mode">Sensor mode</label>
+      <select id="mode"></select>
+      <p class="hint" id="modeHint"></p>
+    </div>
+    <div>
+      <label class="l" for="cap">Sensor fps (ถ่าย) <b class="num" id="capO"></b></label>
+      <input type="range" id="cap" min="0.75" max="100" step="0.25" value="24">
+      <div class="chips" id="capChips"></div>
+    </div>
+    <div>
+      <label class="l" for="proj">Project fps (เล่น)</label>
+      <select id="proj"></select>
+    </div>
+    <div>
+      <label class="l" for="sh">Shutter angle <b class="num" id="shO"></b></label>
+      <input type="range" id="sh" min="5" max="358" step="0.1" value="180">
+      <div class="chips" id="shChips"></div>
+    </div>
+    <div>
+      <label class="l" for="spd">ความเร็ววัตถุ <b class="num" id="spdO"></b></label>
+      <input type="range" id="spd" min="2" max="120" step="1" value="30">
+    </div>
+    <div>
+      <label class="l" for="hz">ไฟบ้านในกองถ่าย</label>
+      <select id="hz"><option value="50">50 Hz (ไทย ยุโรป ส่วนใหญ่ของเอเชีย)</option><option value="60">60 Hz (สหรัฐฯ ญี่ปุ่นบางส่วน)</option></select>
+    </div>
+  </aside>
+</div></main>
+
+<style>
+.sec h2{font-size:clamp(22px,2.4vw,28px);margin:0 0 4px;font-weight:600}
+.sec p.sub{color:var(--mute);margin:0 0 16px}
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:14px;align-items:center;background:var(--panel);border:1px solid transparent;border-radius:10px;padding:10px 14px;cursor:pointer;color:var(--ink);font:inherit;text-align:left;width:100%}
+.row:hover{border-color:var(--edge)}
+.row[aria-pressed=true]{border-color:var(--red)}
+.row:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.row small{display:block;color:var(--mute);font-size:13px}
+.bar{position:relative;height:14px;background:#0f1012;border-radius:7px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:#4b4f56}
+.row[aria-pressed=true] .bar i{background:var(--red)}
+.bar em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--cyan)}
+.row b{font-size:22px;font-weight:600;text-align:right;white-space:nowrap}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto}.row .bar{grid-column:1/-1;grid-row:2}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px}
+.cols h3{font-size:17px;margin:0 0 6px;font-weight:600}
+.cols p{color:#cfccc6;margin:0 0 8px}
+.formula{font-size:20px;background:var(--panel);border-radius:8px;padding:8px 12px;display:inline-block;margin:4px 0 8px}
+footer{color:var(--mute);font-size:13px;border-top:1px solid var(--edge)}
+</style>
+<section class="band sec" style="border-top:1px solid var(--edge)"><div class="wrap">
+  <h2>fps สูงสุดของแต่ละ sensor mode</h2>
+  <p class="sub">เส้นสีฟ้าคือ fps ที่ตั้งไว้ตอนนี้ กดแถวเพื่อเปลี่ยนโหมด</p>
+  <div class="rows" id="rows"></div>
+</div></section>
+
+<section class="band sec" style="border-top:1px solid var(--edge)"><div class="wrap">
+  <h2>สูตรที่หน้านี้ใช้</h2>
+  <div class="cols">
+    <div><h3>Slow motion</h3><div class="formula num">ความเร็ว = project fps ÷ sensor fps</div><p>ถ่าย 96 fps แล้วเล่นในโปรเจกต์ 24 fps ภาพจะช้าลง 4 เท่า เหตุการณ์ 1 วินาทีจะยาว 4 วินาทีบนจอ</p></div>
+    <div><h3>เวลาเปิดชัตเตอร์</h3><div class="formula num">exposure = (angle ÷ 360) ÷ fps</div><p>180° ที่ 24 fps ได้ 1/48 วินาที ซึ่งให้ motion blur แบบภาพยนตร์ที่คนคุ้นตา ถ้ามุมแคบลง ภาพจะคมขึ้นและดูสะดุด ถ้ามุมกว้างขึ้น ภาพจะเบลอและนุ่มขึ้น</p></div>
+    <div><h3>ไฟกะพริบ</h3><div class="formula num">ปลอดภัยเมื่อ exposure = n ÷ (2 × Hz)</div><p>ไฟที่ใช้ไฟบ้าน 50 Hz กะพริบ 100 ครั้งต่อวินาที ถ้าเวลาเปิดชัตเตอร์เป็นจำนวนเต็มเท่าของ 1/100 วินาที ภาพจะไม่กะพริบ ไฟ LED บางรุ่นมีความถี่ของตัวเอง ควรเทสต์หน้างานเสมอ</p></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  ข้อมูล fps สูงสุดจาก <a href="https://www.arri.com/alexaminilf">ARRI ALEXA Mini LF technical data</a> และ <a href="https://www.arri.com/resource/blob/306446/d7bf94ecd6bc57c4b430b360b7cdc7e6/alexa-mini-lf-recording-formats-sheet-din-a4-size-pdf-data.pdf">ARRI recording formats sheet</a> ค่าจริงอาจต่างไปตาม codec และเวอร์ชันซอฟต์แวร์ของกล้อง ควรเช็กในเมนูกล้องก่อนถ่าย<br>
+  ฉากในจอเป็นภาพวาดประกอบ ไม่ใช่ฟุตเทจจริงจากกล้อง
+</div></footer>
+
+<script>
+{
+const modes=[
+ ["4.5K LF 3:2 Open Gate","ARRIRAW / ProRes",40],
+ ["4.5K LF 2.39:1","ARRIRAW / ProRes",60],
+ ["4.3K LF 16:9 UHD","ProRes",48],
+ ["3.8K LF 16:9 UHD","ARRIRAW / ProRes",60],
+ ["3.8K LF 16:9 HD / 2K","ProRes",90],
+ ["2.8K LF 1:1","ARRIRAW / ProRes",60],
+ ["3.4K S35 3:2","ARRIRAW",60],
+ ["3.2K S35 16:9","ProRes",75],
+ ["2.8K S35 4:3","ProRes",75],
+ ["2.8K S35 16:9 HD","ProRes",100]];
+const projs=[23.976,24,25,29.97,30,48,50,59.94,60];
+const capPre=[24,25,30,48,60,75,96,100];
+const shPre=[45,90,144,172.8,180,270,358];
+const $=id=>document.getElementById(id);
+const st={mode:9,cap:96,proj:24,sh:180,spd:30,hz:50};
+try{Object.assign(st,JSON.parse(localStorage.getItem('mlf-fps')||'{}'))}catch(e){}
+$('mode').innerHTML=modes.map((m,i)=>`<option value="${i}">${m[0]} · สูงสุด ${m[2]} fps</option>`).join('');
+$('proj').innerHTML=projs.map(p=>`<option value="${p}">${p} fps</option>`).join('');
+$('capChips').innerHTML=capPre.map(v=>`<button type="button" data-v="${v}">${v}</button>`).join('');
+$('shChips').innerHTML=shPre.map(v=>`<button type="button" data-v="${v}">${v}°</button>`).join('');
+$('hz').value=st.hz;
+const R=0.33,SP=6,TRACK=9;
+function drawFrame(c,ctx,k){
+  const W=c.width,H=c.height,v=st.spd/3.6,t0=k/st.cap,exp=(st.sh/360)/st.cap;
+  ctx.fillStyle='#d98f5f';ctx.fillRect(0,0,W,H);
+  let g=ctx.createLinearGradient(0,0,0,H*.62);g.addColorStop(0,'#2b3a5c');g.addColorStop(1,'#e59a6a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H*.62);
+  ctx.fillStyle='#3d3a48';for(let i=0;i<14;i++){const bw=W/14,bh=H*(.12+((i*37)%11)/40);ctx.fillRect(i*bw,H*.62-bh,bw*.86,bh);}
+  ctx.fillStyle='#2a2724';ctx.fillRect(0,H*.62,W,H*.38);
+  ctx.fillStyle='#4a4540';ctx.fillRect(0,H*.62,W,H*.03);
+  const ppm=W/TRACK,gy=H*.86,r=R*ppm;
+  ctx.strokeStyle='rgba(230,225,210,.5)';ctx.lineWidth=Math.max(1,H*.008);ctx.setLineDash([W*.05,W*.04]);ctx.beginPath();ctx.moveTo(0,gy+r*.25);ctx.lineTo(W,gy+r*.25);ctx.stroke();ctx.setLineDash([]);
+  const n=Math.max(1,Math.min(28,Math.ceil(v*exp*ppm/1.5)+1));
+  ctx.globalAlpha=1/Math.sqrt(n)*1.05;
+  for(let i=0;i<n;i++){
+    const t=t0+(n===1?0:exp*i/(n-1)),x=v*t,px=((x*ppm)%(W+4*r))-2*r,ang=x/R;
+    ctx.save();ctx.translate(px,gy-r);
+    ctx.fillStyle='#16161a';ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#b9bcc2';ctx.beginPath();ctx.arc(0,0,r*.72,0,Math.PI*2);ctx.fill();
+    ctx.rotate(ang);ctx.strokeStyle='#ff4b3e';ctx.lineWidth=r*.12;ctx.lineCap='round';
+    for(let s=0;s<SP;s++){ctx.rotate(Math.PI*2/SP);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(r*.68,0);ctx.stroke();}
+    ctx.fillStyle='#16161a';ctx.beginPath();ctx.arc(0,0,r*.14,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+  ctx.globalAlpha=1;
+}
+const cv=$('cv'),cx=cv.getContext('2d');
+function size(){const dpr=window.devicePixelRatio||1;cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);}
+let playing=true,screenT=0,last=null,frame=-1;
+function tcode(k){const p=Math.round(st.proj),s=Math.floor(k/p),f=k%p;const z=x=>String(x).padStart(2,'0');return `${z(Math.floor(s/3600))}:${z(Math.floor(s/60)%60)}:${z(s%60)}:${z(f)}`;}
+function show(k){frame=k;drawFrame(cv,cx,k);$('tc').textContent=tcode(k);}
+function loop(ts){
+  if(last!==null&&playing)screenT+=(ts-last)/1000;last=ts;
+  const k=Math.floor(screenT*st.proj);if(k!==frame)show(k);
+  requestAnimationFrame(loop);
+}
+function strip(){
+  $('strip').innerHTML=[0,1,2,3,4,5].map(i=>`<div><canvas width="240" height="135" id="s${i}"></canvas><small class="num">เฟรม ${i+1}</small></div>`).join('');
+  for(let i=0;i<6;i++){const c=$('s'+i);drawFrame(c,c.getContext('2d'),i+Math.floor(st.cap*0.4));}
+}
+const ts=$('tsvg');
+function timing(){
+  const W=ts.clientWidth,H=ts.clientHeight;if(!W)return;
+  const per=1/st.cap,total=6*per,L=8,Rm=8,x=t=>L+t/total*(W-L-Rm),open=st.sh/360;
+  let s='';
+  for(let i=0;i<6;i++){const a=x(i*per),b=x((i+1)*per),o=x(i*per+per*open);
+    s+=`<rect x="${a}" y="22" width="${b-a-1}" height="44" fill="#22252a"/><rect x="${a}" y="22" width="${Math.max(1,o-a)}" height="44" fill="#6fd6e8" opacity=".85"/>`;
+    if(W>=520||i%2===0)s+=`<text x="${(a+b)/2}" y="16" text-anchor="middle" fill="#9c9a95" font-size="13">เฟรม ${i+1}</text>`;}
+  const lightP=1/(2*st.hz),nl=Math.floor(total/lightP);
+  let d='';for(let j=0;j<=Math.min(nl,400);j++){const a=x(j*lightP),b=x((j+.5)*lightP);d+=`M${a} 104 Q${(a+b)/2} 76 ${b} 104 `;}
+  s+=`<path d="${d}" fill="none" stroke="#f0c04a" stroke-width="1.5" opacity=".8"/><text x="${W-Rm}" y="86" text-anchor="end" fill="#f0c04a" font-size="13">ไฟกะพริบ ${2*st.hz} ครั้งต่อวินาที</text>`;
+  ts.innerHTML=s;
+}
+const tro=new ResizeObserver(timing);tro.observe(ts);
+const sro=new ResizeObserver(()=>{size();show(frame<0?0:frame)});sro.observe(cv);
+function fmtFrac(e){const d=1/e;return d>=1?'1/'+(d>=10?Math.round(d):d.toFixed(1)):e.toFixed(2)+' s';}
+function update(){
+  const m=modes[st.mode],max=m[2];
+  if(st.cap>max)st.cap=max;
+  $('cap').max=max;$('cap').value=st.cap;$('mode').value=st.mode;$('proj').value=st.proj;$('sh').value=st.sh;$('spd').value=st.spd;
+  $('capO').textContent=(+st.cap.toFixed(2))+' fps';$('shO').textContent=(+st.sh.toFixed(1))+'°';$('spdO').textContent=st.spd+' km/h';
+  $('modeHint').textContent=`${m[1]} · 0.75 ถึง ${max} fps`;
+  document.querySelectorAll('#capChips button').forEach(b=>{const v=+b.dataset.v;b.setAttribute('aria-pressed',v===st.cap);b.hidden=v>max;});
+  document.querySelectorAll('#shChips button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===st.sh));
+  const speed=st.proj/st.cap,exp=(st.sh/360)/st.cap,v=st.spd/3.6,rotDeg=(v/st.cap)/R*180/Math.PI;
+  $('cSpeed').textContent=speed>1.005?`ช้าลง ${(speed).toFixed(2)}×`:speed<0.995?`เร็วขึ้น ${(1/speed).toFixed(2)}×`:'เท่าจริง';
+  $('cExp').textContent=fmtFrac(exp);
+  $('cDur').textContent=`${speed.toFixed(2)} วินาทีบนจอ`;
+  $('cRot').textContent=Math.round(rotDeg)+'°';
+  $('hMode').textContent=m[0];$('hFps').textContent=`${+st.cap.toFixed(2)} fps → ${st.proj}`;$('hSh').textContent=`${+st.sh.toFixed(1)}° · ${fmtFrac(exp)}`;$('hSpeed').textContent=speed>1.005?`SLOW ${speed.toFixed(2)}×`:speed<0.995?`FAST ${(1/speed).toFixed(2)}×`:'REAL TIME';
+  const vs=[];
+  const lp=1/(2*st.hz),q=exp/lp,safe=Math.abs(q-Math.round(q))<0.03&&Math.round(q)>=1;
+  vs.push(safe?['ok',`ไฟ ${st.hz} Hz: ปลอดภัย เวลาเปิดชัตเตอร์ ${fmtFrac(exp)} ลงตัวกับการกะพริบของไฟ`]:['warn',`ไฟ ${st.hz} Hz: เสี่ยงภาพกะพริบ ลองปรับเวลาเปิดชัตเตอร์ให้เป็น ${Math.max(1,Math.round(q))}/${2*st.hz} วินาที (มุม ${(Math.max(1,Math.round(q))*lp*st.cap*360).toFixed(1)}°)`]);
+  const sp=360/SP,ph=((rotDeg%sp)+sp)%sp;
+  if(rotDeg>sp*0.4&&(ph<sp*0.15||ph>sp*0.85))vs.push(['warn',`ล้อหมุน ${Math.round(rotDeg)}° ต่อเฟรม ใกล้ระยะห่างซี่ล้อ ${sp}° พอดี จึงอาจดูเหมือนหยุดนิ่งหรือหมุนถอยหลัง (wagon-wheel effect)`]);
+  if(st.sh<=90)vs.push(['warn','มุมชัตเตอร์แคบ ภาพจะคมแต่การเคลื่อนไหวดูสะดุด เหมือนฉากแอ็กชันใน Saving Private Ryan']);
+  else if(st.sh>=300)vs.push(['warn','มุมชัตเตอร์กว้าง ภาพจะเบลอนุ่มเหมือนฝัน และรับแสงเพิ่มได้เกือบหนึ่งสต็อป']);
+  if(st.cap<st.proj*0.9)vs.push(['ok','ถ่ายต่ำกว่า project fps ภาพจะเร็วกว่าจริง (undercrank) เหมาะกับไทม์แลปส์สั้นหรือฉากเร่งจังหวะ']);
+  $('verdicts').innerHTML=vs.map(([c,t])=>`<div class="verdict v-${c}">${t}</div>`).join('');
+  $('rows').innerHTML=modes.map((mm,i)=>`<button type="button" class="row" data-i="${i}" aria-pressed="${i===st.mode}"><span>${mm[0]}<small>${mm[1]}</small></span><span class="bar"><i style="width:${mm[2]}%"></i><em style="left:${Math.min(st.cap,100)}%"></em></span><b class="num">${mm[2]}</b></button>`).join('');
+  strip();timing();show(Math.floor(screenT*st.proj));
+  try{localStorage.setItem('mlf-fps',JSON.stringify(st))}catch(e){}
+}
+$('mode').addEventListener('input',e=>{st.mode=+e.target.value;update()});
+$('cap').addEventListener('input',e=>{st.cap=+e.target.value;update()});
+$('proj').addEventListener('input',e=>{st.proj=+e.target.value;update()});
+$('sh').addEventListener('input',e=>{st.sh=+e.target.value;update()});
+$('spd').addEventListener('input',e=>{st.spd=+e.target.value;update()});
+$('hz').addEventListener('input',e=>{st.hz=+e.target.value;update()});
+$('capChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.cap=+b.dataset.v;update()}});
+$('shChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.sh=+b.dataset.v;update()}});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('.row');if(b){st.mode=+b.dataset.i;update()}});
+$('play').addEventListener('click',()=>{playing=!playing;$('play').textContent=playing?'หยุด':'เล่น';$('play').classList.toggle('on',playing)});
+const step=d=>{playing=false;$('play').textContent='เล่น';$('play').classList.remove('on');screenT=Math.max(0,(frame+d+0.5)/st.proj);show(frame+d<0?0:frame+d)};
+$('back').addEventListener('click',()=>step(-1));$('fwd').addEventListener('click',()=>step(1));
+if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){playing=false;$('play').textContent='เล่น';$('play').classList.remove('on');}
+size();update();requestAnimationFrame(loop);
+if(document.fonts)document.fonts.ready.then(timing);
+}
+</script>
+</body>
+</html>
