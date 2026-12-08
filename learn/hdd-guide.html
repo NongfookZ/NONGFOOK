@@ -4,39 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>คู่มือฮาร์ดดิสก์ HDD กับ SSD</title>
-<meta name="claude:search" content="หน้าอธิบายแบบโต้ตอบเรื่องฮาร์ดดิสก์ภายนอก: HDD ทำงานอย่างไร, Seagate Expansion Desktop เทียบกับ WD My Passport, และ HDD เทียบกับ SSD. มีจานหมุนที่สั่งอ่านไฟล์ได้, เกมแข่งความเร็วคัดลอกไฟล์, ทดลองทำตกพื้น และแบบสอบถามช่วยเลือกไดรฟ์. ภาษาไทย ธีมสว่างและมืด.">
+<meta name="claude:search" content="มีบทอธิบายว่าทำไมไดรฟ์ 3.5 นิ้วที่ต่อไฟเร็วกว่า 2.5 นิ้ว (CMR/SMR, รอบหมุน, ไฟเลี้ยง) และบทเรื่อง Format FAT32 exFAT NTFS APFS ext4 พร้อมจำลองความเสี่ยงไฟล์หายตอนทำตก. หน้าอธิบายแบบโต้ตอบเรื่องฮาร์ดดิสก์ภายนอก: HDD ทำงานอย่างไร, Seagate Expansion Desktop เทียบกับ WD My Passport, และ HDD เทียบกับ SSD. มีจานหมุนที่สั่งอ่านไฟล์ได้, เกมแข่งความเร็วคัดลอกไฟล์, ทดลองทำตกพื้น และแบบสอบถามช่วยเลือกไดรฟ์. ภาษาไทย ธีมสว่างและมืด.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&family=Kanit:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* layout idea: one long guide, sticky chapter nav, every chapter has one toy you can play with */
 :root{
   --bg:#eef1f4; --surface:#ffffff; --ink:#14202b; --muted:#566676; --line:#d3dbe3;
-  --a:#b8470f;   /* Seagate Expansion */
+  --hl:#c0225a; --a:#b8470f;   /* Seagate Expansion */
   --b:#2557b5;   /* WD Passport */
   --c:#0f766e;   /* SSD */
   --hdd:#475569; /* HDD generic */
   --soft:#e3e9ef; --warn:#b42318;
-  --f-display:"Prompt","IBM Plex Sans Thai",system-ui,sans-serif;
-  --f-body:"IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;
+  --f-display:"Kanit","Anuphan",system-ui,sans-serif;
+  --f-body:"Anuphan","Noto Sans Thai",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#10161d; --surface:#18212b; --ink:#e8eef4; --muted:#9aabbb; --line:#2b3947;
-    --a:#f08a4b; --b:#6c9bf0; --c:#3cc0b3; --hdd:#9fb0c1; --soft:#202c38; --warn:#ff8a7a;
+    --hl:#ff7fa9; --a:#f08a4b; --b:#6c9bf0; --c:#3cc0b3; --hdd:#9fb0c1; --soft:#202c38; --warn:#ff8a7a;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#10161d; --surface:#18212b; --ink:#e8eef4; --muted:#9aabbb; --line:#2b3947;
-  --a:#f08a4b; --b:#6c9bf0; --c:#3cc0b3; --hdd:#9fb0c1; --soft:#202c38; --warn:#ff8a7a;
+  --hl:#ff7fa9; --a:#f08a4b; --b:#6c9bf0; --c:#3cc0b3; --hdd:#9fb0c1; --soft:#202c38; --warn:#ff8a7a;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);line-height:1.65;font-size:16px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);line-height:1.7;font-size:16.5px;font-weight:400;-webkit-text-size-adjust:100%}
 h1,h2,h3{font-family:var(--f-display);line-height:1.25;text-wrap:balance;margin:0}
 p{margin:0}
 .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
@@ -54,15 +54,38 @@ nav.top a:hover{background:var(--soft);color:var(--ink)}
 
 /* hero */
 header.hero{padding:44px 0 26px}
-.hero h1{font-size:clamp(30px,5.4vw,52px);font-weight:700;max-width:18ch}
+.hero h1{font-size:clamp(32px,5.6vw,56px);font-weight:600;max-width:17ch;line-height:1.18;letter-spacing:-.01em}
 .hero p.lead{margin-top:14px;max-width:62ch;color:var(--muted);font-size:18px}
 .hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .chip{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:14px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 
 section.chap{padding:34px 0 18px}
+.chap{--p1:#d9480f;--p2:#c2255c;--p3:#7048e8;--p4:#1864ab;--p5:#0b7285;--p6:#2b8a3e}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .chap{--p1:#ff922b;--p2:#f783ac;--p3:#b197fc;--p4:#74c0fc;--p5:#3bc9db;--p6:#8ce99a}}
+:root[data-theme="dark"] .chap{--p1:#ff922b;--p2:#f783ac;--p3:#b197fc;--p4:#74c0fc;--p5:#3bc9db;--p6:#8ce99a}
+#how{--g1:var(--p1);--g2:var(--p2)}
+#expn{--g1:var(--p3);--g2:var(--p4)}
+#race{--g1:var(--p5);--g2:var(--p6)}
+#fmt{--g1:var(--p2);--g2:var(--p3)}
+#ssd{--g1:var(--p4);--g2:var(--p5)}
+#fmtrec{--g1:var(--p6);--g2:var(--p1)}
+#pick{--g1:var(--p3);--g2:var(--p6)}
+.chap .eyebrow{color:var(--g1);font-weight:600}
+.chap h2{color:var(--g1)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .chap h2{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+}
+.chap .card:nth-of-type(6n+1) :is(h3,.h3){color:var(--p1)}
+.chap .card:nth-of-type(6n+2) :is(h3,.h3){color:var(--p2)}
+.chap .card:nth-of-type(6n+3) :is(h3,.h3){color:var(--p3)}
+.chap .card:nth-of-type(6n+4) :is(h3,.h3){color:var(--p4)}
+.chap .card:nth-of-type(6n+5) :is(h3,.h3){color:var(--p5)}
+.chap .card:nth-of-type(6n+6) :is(h3,.h3){color:var(--p6)}
+.anat>.card:nth-of-type(1) :is(h3,.h3){color:var(--p1)}
+.anat>.card:nth-of-type(2) :is(h3,.h3){color:var(--p3)}
 .chap .eyebrow{font-family:var(--f-mono);font-size:13px;color:var(--muted);letter-spacing:.04em}
-.chap h2{font-size:clamp(24px,3.6vw,34px);margin:4px 0 8px;font-weight:600}
+.chap h2{font-size:clamp(26px,3.8vw,38px);margin:4px 0 10px;font-weight:500;line-height:1.2}
 .chap .sub{color:var(--muted);max-width:66ch}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -80,6 +103,7 @@ input[type=range]{width:100%;accent-color:var(--b)}
 label.l{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
 
 /* ---------- 1 anatomy ---------- */
+.anat.one{grid-template-columns:1fr}
 .anat{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-top:18px}
 @media(max-width:820px){.anat{grid-template-columns:1fr}}
 #hddsvg{width:100%;height:auto;display:block}
@@ -88,8 +112,8 @@ label.l{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
 .trackline{fill:none;stroke:var(--line);stroke-width:1}
 .wedge{fill:var(--a);opacity:.35}
 .hub{fill:var(--hdd)}
-#plat{transform-origin:170px 150px;animation:spin var(--spin,1.4s) linear infinite}
-#plat.stop{animation-play-state:paused}
+.platg{transform-origin:170px 150px;animation:spin var(--spin,1.4s) linear infinite}
+.platg.stop{animation-play-state:paused}
 @keyframes spin{to{transform:rotate(360deg)}}
 .armline{stroke:var(--hdd);stroke-width:8;stroke-linecap:round}
 .pivot{fill:var(--hdd)}
@@ -211,14 +235,237 @@ svg.dim [data-part].on{opacity:1;filter:drop-shadow(0 0 5px var(--a))}
 .verdict ul{margin:8px 0 0;padding-left:20px}
 .rule{margin-top:18px;padding:16px 18px;border-left:5px solid var(--c);background:var(--surface);border-radius:0 12px 12px 0;border:1px solid var(--line);border-left:5px solid var(--c)}
 
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--soft);border-radius:12px;margin:14px 0}
+.tabs button{flex:1 1 auto;border:0;background:transparent;padding:8px 12px;border-radius:9px;font-size:14.5px;color:var(--muted)}
+.tabs button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.panel[hidden]{display:none}
+.discs{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end;justify-content:center;margin:10px 0}
+.dwrap{text-align:center;font-size:14px}
+.disc{border-radius:50%;border:3px solid var(--hdd);background:repeating-radial-gradient(circle,var(--surface) 0 6px,var(--soft) 6px 8px);position:relative;margin:0 auto 8px;animation:spin var(--sp,1.2s) linear infinite}
+.disc::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--hdd)}
+.disc::before{content:"";position:absolute;left:50%;top:4px;width:5px;height:34%;margin-left:-2px;background:var(--a);opacity:.55;border-radius:2px}
+.disc.pp{--sp:1.6s}
+.eq{padding:12px 14px;border-radius:10px;background:var(--soft);font-size:15px;margin-top:8px}
+.eq b.mono{color:var(--a)}
+.pbar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.pbar .k{width:150px;flex:none}
+.pbar .t{flex:1;height:16px;border-radius:99px;background:var(--soft);overflow:hidden}
+.pbar .f{height:100%;border-radius:99px;transition:width .5s}
+.pbar .v{min-width:84px;flex:none;text-align:right}
+@media(max-width:560px){.pbar{flex-wrap:wrap}.pbar .k{width:100%}}
+.sm2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+@media(max-width:560px){.sm2{grid-template-columns:1fr}}
+.sml{padding:10px 12px;background:var(--soft);border-radius:10px}
+.smh{font-weight:700;font-size:14.5px;margin-bottom:6px}
+.smh span{font-weight:400;color:var(--muted);font-size:12.5px}
+.smc{height:15px;margin:5px 0;border-radius:4px;background:var(--surface);border:1px solid var(--line);position:relative;transition:background .15s,border-color .15s}
+.smc::after{content:attr(data-n);position:absolute;right:7px;top:-1px;font-family:var(--f-mono);font-size:10.5px;color:var(--muted)}
+.smc.has{background:var(--hdd);border-color:var(--hdd);opacity:.55}
+.smc.cz{border-style:dashed;border-color:var(--c)}
+.sml.shing .smc{height:22px;margin-top:-10px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.sml.shing .smc:first-child{margin-top:4px}
+.smc.on{background:var(--c);border-color:var(--c);opacity:1}
+.smc.rw{background:var(--b);border-color:var(--b);opacity:1}
+.smc.rd{background:var(--a);border-color:var(--a);opacity:1}
+.smc.slow{background:var(--warn);border-color:var(--warn);opacity:1}
+.smst{margin-top:8px;font-size:13.5px;min-height:40px}
+.smk{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:6px}
+.smk i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.sxg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.sxb{padding:8px 10px;background:var(--soft);border-radius:10px}
+.sxbh{font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.sxpg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.sxp{height:20px;border-radius:3px;background:var(--surface);border:1px solid var(--line);transition:background .12s,transform .12s}
+.sxp.v{background:var(--c);border-color:var(--c)}
+.sxp.i{background:repeating-linear-gradient(45deg,var(--warn) 0 3px,transparent 3px 6px);border-color:var(--warn);opacity:.7}
+.sxp.z{background:var(--c);border-color:var(--c);opacity:.45}
+.sxb.op{border:1px dashed var(--hdd);background:transparent}
+.sxp.rd{background:var(--a);border-color:var(--a);transform:scale(1.15)}
+.sxp.wr{background:var(--b);border-color:var(--b);transform:scale(1.15)}
+.sxp.er{background:var(--ink);border-color:var(--ink);transform:scale(1.15)}
+.sxp.cp{background:var(--b);border-color:var(--b);opacity:.7}
+.fmx-row{display:grid;grid-template-columns:150px 1fr 120px;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.fmx-bar{height:18px;border-radius:9px;background:var(--soft);overflow:hidden;border:1px solid var(--line)}
+.fmx-bar i{display:block;height:100%;width:0;background:var(--g1);transition:none}
+.fmx-row.na{opacity:.45}
+.fmx-t{font-family:var(--f-mono);font-size:13px;text-align:right}
+@media(max-width:560px){.fmx-row{grid-template-columns:1fr;gap:4px}.fmx-t{text-align:left}}
+.rcv-dots{display:inline-flex;gap:3px;vertical-align:middle;margin-right:6px}
+.rcv-dots b{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}
+.rcv-1 b:nth-child(-n+1){background:#2e9e5b}
+.rcv-2 b:nth-child(-n+2){background:#d9a400}
+.rcv-3 b:nth-child(-n+3){background:#e0701f}
+.rcv-4 b:nth-child(-n+4){background:#cf2f3d}
+.rcv-lv{font-weight:600;font-size:13.5px}
+.rcv-steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}
+.rcv-steps li{counter-increment:s;padding:8px 0 8px 34px;position:relative;border-top:1px solid var(--line)}
+.rcv-steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:24px;height:24px;border-radius:50%;background:var(--g1);color:#fff;font-family:var(--f-mono);font-size:13px;display:grid;place-items:center}
+.se-lad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+@media(max-width:620px){.se-lad{grid-template-columns:1fr}}
+.se-st{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);position:relative;overflow:hidden}
+.se-st::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--lv)}
+.se-st b{display:block;font-family:var(--f-display);font-weight:500;font-size:16px;color:var(--lv)}
+.se-st .bar{height:8px;border-radius:4px;background:var(--soft);margin:8px 0}
+.se-st .bar i{display:block;height:100%;border-radius:4px;background:var(--lv)}
+.se-st span{font-size:13.5px;color:var(--muted)}
+.se-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.se-cols{grid-template-columns:1fr}}
+.se-col{background:var(--soft);border-radius:12px;padding:12px}
+.se-col h4{margin:0 0 8px;font-family:var(--f-display);font-weight:500;font-size:16px}
+.se-flow{display:flex;flex-direction:column;gap:6px}
+.se-flow div{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:13.5px;position:relative}
+.se-flow div+div::before{content:"↓";position:absolute;left:12px;top:-12px;color:var(--muted);font-size:12px}
+.se-flow code,.se-col code{font-family:var(--f-mono);font-size:12.5px;background:var(--soft);padding:1px 5px;border-radius:4px}
+.se-warn{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--soft);border-left:4px solid var(--warn);font-size:14px}
+.fa-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:900px){.fa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.fa-grid{grid-template-columns:1fr}}
+.fa-tile{background:var(--soft);border-radius:12px;padding:10px 12px;border-top:4px solid var(--tc)}
+.fa-h{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px}
+.fa-h b{font-family:var(--f-display);font-weight:500;font-size:16px;color:var(--tc)}
+.fa-chip{font-size:12px;padding:2px 8px;border-radius:999px;color:#fff;background:var(--tc)}
+.fa-chip.fast{background:#2b8a3e}.fa-chip.mid{background:#d9a400;color:#1b1b1b}.fa-chip.slow{background:#c92a2a}
+.fa-strip{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+.fa-c{height:18px;border-radius:3px;background:var(--surface);border:1px solid var(--line);position:relative;transition:background .12s,transform .12s}
+.fa-c.m{background:repeating-linear-gradient(45deg,var(--soft) 0 3px,var(--line) 3px 6px)}
+.fa-c.f{border-color:var(--tc)}
+.fa-c.on{background:var(--tc);border-color:var(--tc);transform:scale(1.12)}
+.fa-c.hd::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--ink)}
+.fa-lg{display:flex;gap:8px;font-size:11.5px;color:var(--muted);margin:4px 0 0}
+.fa-m{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px}
+.fa-m .mt{flex:1;height:8px;border-radius:4px;background:var(--surface);overflow:hidden}
+.fa-m .mt i{display:block;height:100%;width:0;background:var(--tc);transition:width .25s}
+.fa-why{margin-top:8px;font-size:14px;line-height:1.55}
+.fc5{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.fc5>div{background:var(--soft);border-radius:12px;padding:10px 12px;border-top:4px solid var(--cc)}
+.fc5 b{display:block;font-family:var(--f-display);font-weight:500;font-size:15px;color:var(--cc);margin-bottom:6px}
+.fc5 .row2{display:flex;align-items:flex-end;gap:4px;height:44px;margin:4px 0 6px}
+.fc5 .row2 i{flex:1;background:var(--cc);border-radius:3px 3px 0 0;position:relative}
+.fc5 .row2 i::after{content:attr(data-l);position:absolute;bottom:-14px;left:0;right:0;text-align:center;font-size:9px;color:var(--muted);font-style:normal}
+.fc5 .pill{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;margin:0 3px 3px 0;background:var(--surface);border:1px solid var(--line)}
+.fc5 .pill.no{border-color:var(--warn);color:var(--warn)}.fc5 .pill.ok{border-color:#2b8a3e;color:#2b8a3e}
+.fc5 span.t{font-size:13px;color:var(--muted);display:block}
+.fc5 .sc{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin:4px 0 14px}
+.fc5 .sc i{height:12px;border-radius:2px;background:var(--surface);border:1px solid var(--line)}
+.fc5 .sc i.u{background:var(--cc);border-color:var(--cc)}
+.fx{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.fx-r{display:grid;grid-template-columns:minmax(200px,260px) 1fr;gap:14px;background:var(--soft);border-radius:12px;padding:12px 14px;border-left:6px solid var(--cc)}
+@media(max-width:700px){.fx-r{grid-template-columns:1fr}}
+.fx-r h4{margin:0 0 6px;font-family:var(--f-display);font-weight:500;font-size:17px;color:var(--cc)}
+.fx-r p{margin:0;font-size:15px;line-height:1.6}
+.fx-g{background:var(--surface);border-radius:10px;padding:8px 10px}
+.fx-b{display:grid;grid-template-columns:54px 1fr 34px;gap:6px;align-items:center;font-size:12.5px;margin:3px 0}
+.fx-b i{display:block;height:11px;border-radius:6px;background:var(--cc)}
+.fx-b em{font-style:normal;font-family:var(--f-mono);color:var(--muted);text-align:right}
+.fx-m{display:grid;grid-template-columns:auto 1fr 1fr;gap:3px 8px;font-size:12.5px;align-items:center}
+.fx-m b{font-weight:600}
+.fx-y{color:#2b8a3e;font-weight:600}.fx-n{color:var(--warn);font-weight:600}.fx-h{color:#d9a400;font-weight:600}
+.fx-s{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;margin:4px 0}
+.fx-s i{height:14px;border-radius:2px;background:var(--bg);border:1px solid var(--line)}
+.fx-s i.u{background:var(--cc);border-color:var(--cc)}
+.fx-l{font-size:12px;color:var(--muted);margin-top:2px}
+.fx-j{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12.5px;margin:4px 0}
+.fx-j span{padding:3px 8px;border-radius:7px;background:var(--bg);border:1px solid var(--line)}
+.fx-j span.a{border-color:#2b8a3e;color:#2b8a3e}.fx-j span.x{border-color:var(--warn);color:var(--warn)}
+.fold>summary{cursor:pointer;font-family:var(--f-display);font-weight:500;font-size:18px;color:var(--p5);list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"▸";transition:transform .15s}
+.fold[open]>summary::before{transform:rotate(90deg)}
+.fold>summary .op-hint{font-family:var(--f-body);font-weight:400;font-size:12.5px;color:var(--muted)}
+.fold[open]>summary{margin-bottom:10px}
+.stkb{position:sticky;bottom:0;z-index:15;background:var(--surface);padding:10px 0;border-top:1px solid var(--line);box-shadow:0 -6px 10px -8px rgba(0,0,0,.25)}
+.stk{position:sticky;top:54px;z-index:15;background:var(--surface);padding:8px 0;border-bottom:1px solid var(--line)}
+.fold>summary .op-hint,.op-b>summary .op-hint{font-size:0;margin-left:auto;display:inline-flex}
+.fold>summary .op-hint::after,.op-b>summary .op-hint::after{content:"แตะเพื่อเปิดอ่าน ▾";font-family:var(--f-body);font-size:13px;font-weight:500;padding:4px 14px;border-radius:999px;background:var(--a);color:#fff;white-space:nowrap}
+.fold[open]>summary .op-hint::after,.op-b[open]>summary .op-hint::after{content:"พับเก็บ ▴";background:transparent;color:var(--muted);border:1px solid var(--line)}
+.fold:not([open]),.op-b:not([open]){border:1.5px dashed var(--a)}
+.fold>summary:hover .op-hint::after,.op-b>summary:hover .op-hint::after{filter:brightness(1.12)}
+.fold>summary::before,.op-b>summary::before{color:var(--a);font-size:16px}
+.shbars>div{display:grid;grid-template-columns:44px 1fr 96px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.shbars i{height:12px;border-radius:99px;background:var(--soft);overflow:hidden;display:block}
+.shbars b{display:block;height:100%;width:0;background:var(--b);transition:width .3s}
+.shbars em{font-style:normal;font-family:var(--f-mono);color:var(--muted);font-size:12.5px}
+#shSvg{width:100%;height:auto;display:block;margin-top:8px}
+.m2chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:8px 0 12px}
+.m2chips div{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:13.5px;border-left:5px solid var(--c)}
+#m2Svg{width:100%;height:auto;display:block;margin-top:10px}
+.ejs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.ejs>div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px;background:var(--soft);opacity:.5;transition:opacity .25s,border-color .25s,background .25s}
+.ejs>div.act{opacity:1;border-color:var(--c)}
+.ejs>div.ok{opacity:1;border-color:#2b8a3e;background:color-mix(in srgb,#2b8a3e 16%,var(--soft))}
+.ejs>div.bad{opacity:1;border-color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,var(--soft))}
+.ejr{display:grid;grid-template-columns:150px 1fr 70px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.ejb{height:14px;border-radius:99px;background:var(--soft);overflow:hidden;display:flex}
+.ejb b{display:block;height:100%;width:0;background:var(--b);transition:width .8s}
+.ejb b.lost{background:repeating-linear-gradient(45deg,var(--warn) 0 4px,transparent 4px 8px)}
+.ejr em{font-style:normal;font-family:var(--f-mono);color:var(--muted);font-size:12.5px;text-align:right}
+.ejflag{display:inline-block;padding:3px 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--soft);border:1px solid var(--line)}
+.ejflag.g{color:#2b8a3e;border-color:#2b8a3e}.ejflag.r{color:var(--warn);border-color:var(--warn)}
+.ejt{width:100%;border-collapse:collapse;font-size:13.5px}
+.ejt th,.ejt td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ejt tr.sel{background:var(--soft)}
+.ejt .g::before,.ejt .w::before,.ejt .x::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.ejt .g::before{background:#2b8a3e}.ejt .w::before{background:#d9a400}.ejt .x::before{background:var(--warn)}
+.ejlay{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:16px;align-items:start;margin-top:10px}
+@media(max-width:760px){.ejlay{grid-template-columns:1fr}}
+#ejSvg{width:100%;height:auto;display:block}
+.ejlay .ejs{margin-top:0}
+.op-b{margin-top:10px;background:var(--soft);border-radius:12px;padding:12px 14px;border-left:6px dashed var(--hdd)}
+.op-b summary{cursor:pointer;font-family:var(--f-display);font-weight:500;font-size:16px;color:var(--p5);list-style:none;display:flex;align-items:center;gap:8px}
+.op-b summary::-webkit-details-marker{display:none}
+.op-b summary::before{content:"▸";transition:transform .15s}
+.op-b[open] summary::before{transform:rotate(90deg)}
+.op-b summary .op-hint{font-family:var(--f-body);font-weight:400;font-size:12.5px;color:var(--muted)}
+.op-b[open] summary{margin-bottom:8px}
+.op-b{padding:10px 14px}
+.op-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+@media(max-width:620px){.op-st{grid-template-columns:1fr}}
+.op-st div{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13.5px;position:relative}
+.op-st div b{display:block;font-family:var(--f-mono);font-size:12px;color:var(--p5);margin-bottom:2px}
+.trks{margin:12px 0;padding:10px 14px;background:var(--soft);border-radius:10px}
+.trks .tk{height:16px;margin:9px 0;border-radius:4px;background:var(--surface);border:1px solid var(--line);transition:background .2s,border-color .2s;position:relative}
+.trks.smr .tk{height:26px;margin-top:-13px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.trks.smr .tk:first-child{margin-top:4px}
+.trks .tk::after{content:attr(data-n);position:absolute;right:8px;top:0;font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.tk.hot{background:var(--a);border-color:var(--a)}
+.tk.rew{background:var(--b);border-color:var(--b)}
+.fcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+@media(max-width:640px){.fcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fcards button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;text-align:left}
+.fcards button b{display:block;font-family:var(--f-display);font-weight:500}
+.fcards button span{font-size:12.5px;color:var(--muted)}
+.fcards button[aria-pressed="true"]{border-color:var(--a);box-shadow:inset 4px 0 0 var(--a);background:var(--surface)}
+.fdet{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.fdet{grid-template-columns:1fr}}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:14.5px}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.dots{letter-spacing:3px;color:var(--a)}
+.dots i{font-style:normal;color:var(--line)}
+.cluster td.n,.cluster th.n{text-align:right;font-family:var(--f-mono);white-space:nowrap}
+.cluster{width:100%;border-collapse:collapse;font-size:14.5px;min-width:520px;margin-top:10px}
+.cluster th,.cluster td{padding:7px 8px;border-top:1px solid var(--line);text-align:left}
+.cluster thead th{border-top:0;color:var(--muted);font-weight:500;font-size:13px}
+.bad{color:var(--warn);font-weight:600}
+.recbox{padding:14px;border-radius:12px;background:var(--soft);margin-top:12px}
+.recbox h4{font-family:var(--f-display);font-weight:500;font-size:19px;margin:0 0 4px;color:var(--a)}
+.fgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:12px 0}
+.fgrid i{aspect-ratio:1;border-radius:4px;background:var(--c);display:block;transition:background .2s}
+.fgrid i.phys{background:var(--warn)}
+.fgrid i.lost{background:var(--a)}
+.fgrid i.half{background:#c9a21a}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted)}
+.leg span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.leg .l1::before{background:var(--warn)}.leg .l2::before{background:var(--a)}.leg .l3::before{background:#c9a21a}
 footer{padding:34px 0 60px;color:var(--muted);font-size:13.5px}
 @media(prefers-reduced-motion:reduce){
-  #plat,.mini-disc,.mini-arm{animation:none}
+  .platg,.mini-disc,.mini-arm{animation:none}
   .bar .fill,.opt .fill{transition:none}
 }
+mark{background:none;color:var(--hl);font-weight:700;padding:0}
 </style>
 </head>
 <body>
+
 <nav class="learnnav" aria-label="นำทางหน้าเรียนรู้">
   <a class="learnnav-home" href="../admin.html">← หลังร้าน</a>
   <div class="learnnav-pages">
@@ -243,7 +490,9 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:13.5px}
     <a href="#how">HDD ทำงานยังไง</a>
     <a href="#expn">Expansion กับ Passport</a>
     <a href="#race">แข่งความเร็ว</a>
+    <a href="#fmt">Format</a>
     <a href="#ssd">HDD กับ SSD</a>
+    <a href="#fmtrec">Format และกู้ไฟล์</a>
     <a href="#pick">เลือกให้หน่อย</a>
   </div>
 </nav>
@@ -266,17 +515,26 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:13.5px}
 <section class="chap" id="how">
   <div class="eyebrow">บทที่ 1</div>
   <h2>HDD ทำงานยังไง</h2>
-  <p class="sub">ข้างในคือจานแม่เหล็กที่หมุนตลอดเวลา กับแขนที่เลื่อนหัวอ่านไปหาข้อมูล เวลาที่เสียไปกับการรอกลไกนี้คือสาเหตุที่ HDD ช้ากว่า SSD ลองกดสั่งอ่านไฟล์ดู</p>
+  <p class="sub">ข้างในคือจานแม่เหล็กที่หมุนตลอดเวลา กับแขนที่เลื่อนหัวอ่านไปหาข้อมูล <mark>เวลาที่เสียไปกับการรอกลไกนี้คือสาเหตุที่ HDD ช้ากว่า SSD</mark> ลองกดสั่งอ่านไฟล์ดู</p>
 
-  <div class="anat">
+  <div class="anat" id="anat">
     <div class="card">
+      <div class="row stk" style="margin:0 0 10px"><span class="mono" style="font-size:13.5px;color:var(--muted)">จำลองไดรฟ์:</span>
+        <div class="seg" id="dvSeg" role="group" aria-label="ชนิดไดรฟ์ที่จะจำลอง">
+          <button type="button" data-d="cmr" aria-pressed="true">HDD · CMR</button>
+          <button type="button" data-d="smr" aria-pressed="false">HDD · SMR</button>
+          <button type="button" data-d="ssd" aria-pressed="false">SSD (ชิปแฟลช)</button>
+        </div></div>
+      <div id="hddBox">
+      <div class="mono" style="font-size:14px;margin-bottom:4px">ไดรฟ์นี้: <b id="tagA" style="color:var(--b)">CMR</b></div>
       <svg id="hddsvg" viewBox="0 0 400 300" role="img" aria-label="ภาพตัดขวางฮาร์ดดิสก์ มีจานหมุน แขน และหัวอ่าน">
         <rect class="case" x="4" y="4" width="392" height="292" rx="16"/>
         <g data-part="platter">
-          <g id="plat">
+          <g id="plat" class="platg">
             <circle class="platter" cx="170" cy="150" r="120"/>
             <g id="tracks"></g>
             <path class="wedge" d="M170 150 L290 150 A120 120 0 0 1 274 210 Z"/>
+            <g id="written"></g>
           </g>
         </g>
         <g data-part="motor"><circle class="hub" cx="170" cy="150" r="20"/><circle cx="170" cy="150" r="6" fill="var(--surface)"/></g>
@@ -288,37 +546,195 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:13.5px}
         <g data-part="head"><circle id="head" class="headdot" cx="170" cy="150" r="8"/></g>
       </svg>
       <div class="row">
-        <button class="btn" id="seekBtn" type="button">สั่งอ่านไฟล์สุ่ม</button>
+        <button class="btn" id="seekBtn" type="button">สั่งอ่านไฟล์ที่เขียน</button>
+        <button class="btn" id="writeBtn" type="button" style="background:var(--b)">สั่งเขียนไฟล์</button>
+        <button class="btn" id="editBtn" type="button" style="background:var(--c)">แก้ไฟล์ที่เขียน</button>
+        <button class="btn ghost" id="clearBtn" type="button">ล้างที่เขียน</button>
         <div class="seg" id="rpmSeg" role="group" aria-label="รอบหมุน">
           <button type="button" data-rpm="5400" aria-pressed="false">5,400 รอบ/นาที</button>
           <button type="button" data-rpm="7200" aria-pressed="true">7,200 รอบ/นาที</button>
           <button type="button" data-rpm="0" aria-pressed="false">หยุดมอเตอร์</button>
         </div>
       </div>
-      <div class="readout" id="seekOut" aria-live="polite">กด "สั่งอ่านไฟล์สุ่ม" เพื่อดูว่าหัวอ่านต้องรออะไรบ้างกว่าจะได้ข้อมูล</div>
+      <div class="row" style="margin-top:8px"><span class="mono" style="font-size:13.5px;color:var(--muted)">แบบการเขียน:</span>
+        <div class="seg" id="wMode" role="group" aria-label="แบบการเขียน">
+          <button type="button" data-m="s1" aria-pressed="true">ไฟล์เล็ก 1 ชิ้น</button>
+          <button type="button" data-m="big" aria-pressed="false">ไฟล์ใหญ่ต่อเนื่อง</button>
+          <button type="button" data-m="sc" aria-pressed="false">ไฟล์เล็กกระจาย 5 ชิ้น</button>
+        </div></div>
+      <div class="row" style="margin-top:8px"><span class="mono" style="font-size:13.5px;color:var(--muted)">สภาพไดรฟ์:</span>
+        <div class="seg" id="dState" role="group" aria-label="สภาพไดรฟ์">
+          <button type="button" data-st="empty" aria-pressed="true">ว่างโล่ง</button>
+          <button type="button" data-st="full" aria-pressed="false">ใกล้เต็ม</button>
+          <button type="button" data-st="frag" aria-pressed="false">ลบไฟล์มาเยอะ</button>
+        </div></div>
+      <div class="readout" id="seekOut" aria-live="polite">กด "สั่งเขียนไฟล์" ก่อน ที่เขียนแล้วจะเป็นแถบสีน้ำเงินบนจาน แล้วกด "สั่งอ่านไฟล์ที่เขียน" เพื่อดูว่าหัวต้องรออะไรบ้างกว่าจะอ่านไฟล์เหล่านั้นได้</div>
+      <div class="smk"><span><i style="background:var(--b)"></i>เขียนใหม่</span><span><i style="background:var(--c)"></i>แก้ข้อมูล</span><span><i style="background:var(--a)"></i>อ่าน / เขียนซ้ำ (SMR)</span><span><i style="background:var(--muted);opacity:.85"></i>ข้อมูลเดิมบนจาน (ใกล้เต็ม หรือท้ายแถบ SMR)</span><span><i style="border:1px dashed var(--c)"></i>โซนแคช CMR (SMR)</span></div>
+      <div id="hxBox" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+        <h3 style="font-size:18px;margin:0 0 6px">จำลองการอ่านและเขียนของ HDD <span id="hxTag" class="mono" style="font-size:14px;color:var(--b)">CMR</span></h3>
+        <p class="sub" style="font-size:14.5px"><mark>CMR เขียนแต่ละแทร็กแยกกัน ส่วน SMR เขียนแทร็กซ้อนทับกัน</mark> สลับ CMR / SMR ที่ปุ่มด้านบน แล้วเลือกสถานการณ์เหมือนกับที่ลองใน SSD (แทร็ก 1 ถึง 8 มีข้อมูลอยู่แล้ว ภาพย่อเหลือ 12 แทร็ก)</p>
+        <div class="row"><div class="seg" id="hxSc" role="group" aria-label="สถานการณ์ HDD">
+          <button type="button" data-s="read" aria-pressed="true">อ่านสุ่ม</button>
+          <button type="button" data-s="new" aria-pressed="false">เขียนไฟล์ใหม่</button>
+          <button type="button" data-s="edit" aria-pressed="false">แก้ไฟล์เดิม</button>
+          <button type="button" data-s="long" aria-pressed="false">เขียนต่อเนื่องนาน</button></div>
+          <button class="btn" id="hxGo" type="button">เริ่มจำลอง</button></div>
+        <div class="sml" id="hxL" style="margin-top:12px"><div id="hxT" aria-hidden="true"></div><div class="smst" id="hxS"></div></div>
+        <div class="smk"><span><i style="background:var(--hdd);opacity:.55"></i>ข้อมูลเดิม</span><span><i style="background:var(--c)"></i>เขียนใหม่</span><span><i style="background:var(--b)"></i>ต้องเขียนซ้ำ (SMR)</span><span><i style="background:var(--a)"></i>อ่าน</span><span><i style="background:var(--warn)"></i>ช้าลง (แคชเต็ม)</span><span><i style="border:1px dashed var(--c)"></i>โซนแคช CMR ในไดรฟ์ SMR</span></div>
+        <div class="readout" id="hxOut" aria-live="polite">เลือกสถานการณ์แล้วกด "เริ่มจำลอง"</div>
+        <p class="note">1 หน่วยเวลา = เขียนหรืออ่านหนึ่งแทร็กด้วยความเร็วปกติ การเลื่อนหัวไปแทร็กที่ไม่ติดกันเพิ่ม 1.5 หน่วยต่อครั้ง ส่วนโซนแคชของ SMR สมมติว่าจุ 4 แทร็กและหลังแคชเต็มเหลือราว 30% ของความเร็ว เป็นตัวเลขสมมติเพื่อเทียบสัดส่วน ไม่ใช่ค่าที่วัดจากรุ่นจริง</p>
+      </div>
+      </div>
+      <div id="ssdBox" hidden>
+        <div class="mono" style="font-size:14px;margin-bottom:4px">ไดรฟ์นี้: <b id="sxTagA" style="color:var(--c)">SSD · เปิด TRIM</b></div>
+        <div class="sxg" id="sxGrid" aria-hidden="true"></div>
+        <div class="row">
+          <button class="btn" id="sxRead" type="button">สั่งอ่านไฟล์ที่เขียน</button>
+          <button class="btn" id="sxWrite" type="button" style="background:var(--b)">สั่งเขียนไฟล์</button>
+          <button class="btn" id="sxEdit" type="button" style="background:var(--c)">แก้ไฟล์ที่เขียน</button>
+          <button class="btn" id="sxDel" type="button" style="background:var(--warn);color:#1b1b1b">ลบไฟล์ที่เขียน</button>
+          <button class="btn ghost" id="sxClear" type="button">ล้างที่เขียน</button>
+        </div>
+        <div class="row" style="margin-top:8px"><span class="mono" style="font-size:13.5px;color:var(--muted)">แบบการเขียน:</span>
+          <div class="seg" id="sxMode" role="group" aria-label="แบบการเขียน SSD">
+            <button type="button" data-m="s1" aria-pressed="true">ไฟล์เล็ก 1 ชิ้น</button>
+            <button type="button" data-m="big" aria-pressed="false">ไฟล์ใหญ่ต่อเนื่อง</button>
+            <button type="button" data-m="sc" aria-pressed="false">ไฟล์เล็กกระจาย 5 ชิ้น</button>
+          </div></div>
+        <div class="row" style="margin-top:8px"><span class="mono" style="font-size:13.5px;color:var(--muted)">สภาพไดรฟ์:</span>
+          <div class="seg" id="sxState" role="group" aria-label="สภาพไดรฟ์ SSD">
+            <button type="button" data-st="empty" aria-pressed="true">ว่างโล่ง</button>
+            <button type="button" data-st="full" aria-pressed="false">ใกล้เต็ม</button>
+            <button type="button" data-st="frag" aria-pressed="false">ลบไฟล์มาเยอะ</button>
+          </div></div>
+        <div class="readout" id="sxOut" aria-live="polite">กด "สั่งเขียนไฟล์" ก่อน แล้วลอง "แก้ไฟล์" หรือ "ลบไฟล์" ดู เปลี่ยนสภาพไดรฟ์เป็น "ใกล้เต็ม" หรือ "ลบไฟล์มาเยอะ" เพื่อดูว่าไดรฟ์ต้องเก็บกวาด (GC) เมื่อไหร่</div>
+        <div class="smk"><span><i style="background:var(--c)"></i>มีข้อมูลใช้งาน</span><span><i style="background:var(--surface);border:1px solid var(--line)"></i>ว่าง</span><span><i style="background:repeating-linear-gradient(45deg,var(--warn) 0 3px,transparent 3px 6px)"></i>ข้อมูลเก่า ไดรฟ์รู้ว่าเป็นขยะ</span><span><i style="background:var(--c);opacity:.45"></i>ไฟล์ที่ลบแล้ว แต่ไดรฟ์ยังไม่รู้ (ไม่มี TRIM)</span><span><i style="background:var(--a)"></i>อ่าน</span><span><i style="background:var(--b)"></i>เขียน / คัดลอก</span><span><i style="background:var(--ink)"></i>ลบบล็อก</span></div>
+        <details class="op-b"><summary>บล็อก "สำรอง (OP)" คืออะไร <span class="op-hint"></span></summary>
+          <p style="margin:0;font-size:14.5px"><mark>OP (over-provisioning) คือพื้นที่ที่ผู้ผลิตกันไว้ให้ไดรฟ์ใช้เอง ผู้ใช้มองไม่เห็นและเก็บไฟล์ไม่ได้</mark> เหตุที่ต้องมีคือแฟลช<b>ลบได้ทีละทั้งบล็อก</b> แต่ในบล็อกเดียวกันมีทั้งข้อมูลที่ยังใช้อยู่และขยะปนกัน ไดรฟ์จึงต้องมีที่ว่างสำหรับพักข้อมูลที่ยังใช้อยู่ก่อนจะลบบล็อกนั้น</p>
+          <div class="op-st">
+            <div><b>ขั้น 1</b>คัดลอกหน้าที่ยังใช้อยู่ของบล็อกที่เต็มขยะ ไปไว้ในบล็อก OP</div>
+            <div><b>ขั้น 2</b>ลบบล็อกเดิมทั้งบล็อกในครั้งเดียว (ช้าที่สุดในสามขั้น)</div>
+            <div><b>ขั้น 3</b>บล็อกเดิมที่ว่างแล้วกลายเป็น OP ใหม่ ส่วน OP เก่าที่มีข้อมูลก็กลายเป็นบล็อกปกติ ที่ว่างที่เหลือในนั้นใช้เขียนต่อได้</div>
+          </div>
+          <p style="margin:0;font-size:14px">ขั้นตอนทั้งหมดนี้คือ <b>garbage collection (GC)</b> ในภาพจะเห็นบล็อกเส้นประสลับตำแหน่งไปเรื่อย ๆ ยิ่ง OP เยอะ ไดรฟ์ยิ่งหาที่พักข้อมูลได้ง่าย เก็บกวาดน้อยครั้งลง เขียนจึงเร็วและคงที่ขึ้น และเซลล์สึกหรอช้าลง ผู้ผลิตมักกันไว้ราว 7% หรือมากกว่านั้น (รุ่นองค์กรเยอะกว่า) การเว้นพื้นที่ว่างไว้เองก็ช่วยได้เหมือนกัน ในภาพใช้ 1 บล็อกจาก 7 เพื่อให้เห็นหลักการ ของจริงสัดส่วนน้อยกว่านี้มาก</p>
+        </details>
+        <p class="note">กฎของแฟลช: อ่าน/เขียนได้ทีละหน้า แต่ลบได้ทีละทั้งบล็อก และเขียนทับที่เดิมไม่ได้ ไดรฟ์จึงเขียนไฟล์ใหม่ลงหน้าว่างเสมอ แล้วเก็บกวาดหน้าเก่าทีหลัง หน่วยเวลาเป็นสัดส่วนสมมติ: อ่าน 1 หน้า = 1, เขียน 1 หน้า = 10, ลบ 1 บล็อก = 60 ไดรฟ์จริงมีหน้าละหลาย KB บล็อกละหลายร้อยหน้า และมีแคชความเร็วสูงกับ wear leveling ที่นี่ตัดออกเพื่อให้เห็นหลักการ</p>
+      </div>
     </div>
 
-    <div class="card">
-      <div class="parts" id="parts" role="group" aria-label="ชิ้นส่วน">
-        <button type="button" data-p="platter" aria-pressed="false">1 · จานแม่เหล็ก</button>
-        <button type="button" data-p="motor" aria-pressed="false">2 · มอเตอร์</button>
-        <button type="button" data-p="arm" aria-pressed="false">3 · แขน</button>
-        <button type="button" data-p="head" aria-pressed="false">4 · หัวอ่าน</button>
-      </div>
-      <div id="partText">กดชิ้นส่วนด้านบน แล้วดูมันสว่างขึ้นในภาพ</div>
-      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
-      <h3 style="font-size:17px;margin-bottom:6px">เวลาที่เสียในการอ่านหนึ่งครั้ง</h3>
-      <p style="font-size:15px"><b>เวลาเลื่อนหัวอ่าน (seek)</b> ยิ่งแทร็กอยู่ไกล ยิ่งนาน ราว 1 ถึง 12 ms<br><b>เวลารอจานหมุน</b> ต้องรอให้เซกเตอร์หมุนมาใต้หัวอ่าน เฉลี่ยครึ่งรอบ จึงเป็นเหตุที่ 7,200 รอบเร็วกว่า 5,400 รอบ</p>
-      <p class="note">SSD ไม่มีสองอย่างนี้ เพราะอ่านจากชิปหน่วยความจำตรง ๆ ใช้เวลาราว 0.1 ms</p>
+    <div class="card" id="cmpCard">
+      <h3 style="font-size:18px;margin:0 0 6px">เทียบกับ <span id="tagB" class="mono" style="color:var(--b)">SMR</span> <span style="font-weight:400;font-size:14px;color:var(--muted)">ทำงานพร้อมกัน</span></h3>
+      <p class="sub" style="font-size:14.5px;margin-bottom:8px">เลือก CMR ฝั่งซ้าย ฝั่งนี้จะเป็น SMR เลือก SMR ฝั่งซ้าย ฝั่งนี้จะเป็น CMR กดสั่งเขียน อ่าน หรือแก้ไฟล์ จานทั้งสองจะทำงานพร้อมกันด้วยคำสั่งเดียวกัน (ตำแหน่งที่สุ่มอาจไม่ตรงกัน)</p>
+      <div id="svg2host"></div>
+      <div class="readout" id="seekOut2" aria-live="polite">กดสั่งเขียนไฟล์ทางซ้าย ฝั่งนี้จะทำงานพร้อมกัน</div>
+      <div class="readout" id="cmpSum" style="min-height:0;margin-top:8px" aria-live="polite"></div>
+    </div>
+    <div class="card" id="cmpSsd" hidden>
+      <h3 style="font-size:18px;margin:0 0 6px">เทียบกับ <span id="sxTagB" class="mono" style="color:var(--warn)">SSD · ไม่มี TRIM</span> <span style="font-weight:400;font-size:14px;color:var(--muted)">ทำงานพร้อมกัน</span></h3>
+      <p class="sub" style="font-size:14.5px;margin-bottom:8px"><mark>TRIM คือคำสั่งที่ระบบแจ้ง SSD ว่าไฟล์ไหนถูกลบแล้ว</mark> ฝั่งนี้เป็นไดรฟ์ที่ไม่ได้รับคำสั่งนี้ (เช่นกล่องแปลง USB บางแบบที่ไม่ส่งต่อ) กดสั่งทางซ้าย ฝั่งนี้ทำงานพร้อมกัน ความต่างจะเห็นชัดหลังลบไฟล์แล้วต้องเขียนใหม่</p>
+      <div class="sxg" id="sxGrid2" aria-hidden="true"></div>
+      <div class="readout" id="sxOut2" aria-live="polite">กดสั่งทางซ้าย ฝั่งนี้จะทำงานพร้อมกัน</div>
+      <div class="readout" id="sxSum" style="min-height:0;margin-top:8px" aria-live="polite"></div>
     </div>
   </div>
+
+  <details class="card fold" id="shCard" style="margin-top:16px"><summary>ภาพตัดขวางของแทร็ก: ทำไม SMR จุได้มากกว่า แต่เขียนช้ากว่า <span class="op-hint"></span></summary>
+    <p class="sub" style="font-size:14.5px;margin-bottom:6px"><mark>หัวเขียนกว้างกว่าหัวอ่าน</mark> CMR เว้นช่องกันชนระหว่างแทร็ก จึงเสียพื้นที่ แต่ SMR เขียนแทร็กถัดไป<mark>ทับขอบของแทร็กก่อนหน้า</mark>เหมือนการเรียงกระเบื้องมุงหลังคา เหลือแถบแคบพอให้หัวอ่านอ่านได้ เลยยัดแทร็กได้มากขึ้นในพื้นที่เท่ากัน ราคาที่จ่ายคือ <mark>แก้แทร็กกลางแถบไม่ได้ ต้องเขียนแทร็กที่ซ้อนอยู่ข้างหลังใหม่ทั้งหมด</mark></p>
+    <svg id="shSvg" viewBox="0 0 680 286" role="img" aria-label="ภาพตัดขวางแทร็ก CMR แยกจากกัน เทียบกับ SMR ที่ซ้อนทับกัน"></svg>
+    <div class="row"><button class="btn" id="shWrite" type="button">เขียนต่อเนื่อง ▶</button><button class="btn" id="shEdit" type="button" style="background:var(--c)">แก้ไฟล์ที่แทร็กที่ 3</button><button class="btn ghost" id="shReset" type="button">ล้าง</button></div>
+    <div class="readout" id="shOut" aria-live="polite">กด <b>เขียนต่อเนื่อง</b> เพื่อดูว่าในพื้นที่เท่ากัน แต่ละแบบเขียนได้กี่แทร็ก แล้วกด <b>แก้ไฟล์ที่แทร็กที่ 3</b> เพื่อดูราคาของการซ้อนทับ</div>
+    <div class="shbars" aria-hidden="true">
+      <div><span>CMR</span><i><b id="shBc"></b></i><em id="shTc"></em></div>
+      <div><span>SMR</span><i><b id="shBs" style="background:var(--warn)"></b></i><em id="shTs"></em></div>
+    </div>
+    <div class="smk"><span><i style="background:var(--b)"></i>ข้อมูลที่เขียนแล้ว</span><span><i style="background:repeating-linear-gradient(45deg,var(--warn) 0 2px,transparent 2px 5px)"></i>ส่วนที่ถูกแทร็กถัดไปเขียนทับ</span><span><i style="background:var(--c)"></i>แทร็กที่ถูกแก้</span><span><i style="background:var(--warn)"></i>ถูกทับไปด้วย ข้อมูลเสีย</span><span><i style="background:var(--a)"></i>เขียนกลับใหม่</span><span><i style="border:1.5px dashed var(--ink)"></i>หัวเขียน</span></div>
+    <p class="note">ภาพขยายให้เห็นชัด สัดส่วนจริงต่างจากนี้ ไดรฟ์ SMR จริงจุเพิ่มได้ราวหนึ่งในสี่เมื่อเทียบกับ CMR ที่ใช้จานชุดเดียวกัน (ค่าโดยประมาณ) และไดรฟ์จริงจัดแทร็กเป็นแถบ (band) ละหลายสิบถึงหลายร้อยแทร็ก ในภาพแบ่งเป็นแถบละ 8 แทร็ก ถ้าแถบยิ่งยาว การแก้แทร็กกลางแถบยิ่งต้องเขียนใหม่มาก</p>
+    <script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg",svg=document.getElementById("shSvg");
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function sl(ms){return new Promise(function(r){setTimeout(r,reduce?4:ms);});}
+var X0=40,CN=15,CP=40,SN=24,SP=24,BAND=8,GAP=12,TW=34,TH=46,YC=52,YS=196,T=2;
+function sx(i){return X0+i*SP+Math.floor(i/BAND)*GAP;}
+function mk(t,a,st){var e=document.createElementNS(NS,t),k;for(k in a)e.setAttribute(k,a[k]);if(st)e.setAttribute("style",st);svg.appendChild(e);return e;}
+function tx(x,y,s,st,an){var e=mk("text",{x:x,y:y,"text-anchor":an||"start"},"font-size:12.5px;font-family:var(--f-body);"+(st||"fill:var(--muted)"));e.textContent=s;return e;}
+svg.innerHTML='<defs><pattern id="shH" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="5" fill="var(--warn)"/></pattern></defs>';
+mk("rect",{x:X0-8,y:YC-10,width:616,height:TH+20,rx:8},"fill:var(--soft)");
+mk("rect",{x:X0-8,y:YS-10,width:616,height:TH+20,rx:8},"fill:var(--soft)");
+tx(X0-8,YC-24,"CMR · แต่ละแทร็กแยกกัน มีช่องกันชน","fill:var(--ink);font-weight:600;font-size:14px");
+tx(X0-8,YS-32,"SMR · แทร็กซ้อนทับกันเป็นแถบ","fill:var(--ink);font-weight:600;font-size:14px");
+var b,C=[],S=[],H=[],i;
+for(b=0;b<SN/BAND;b++)tx(sx(b*BAND)+(BAND*SP)/2,YS-15,"แถบที่ "+(b+1),"fill:var(--muted);font-size:12px","middle");
+for(i=0;i<CN;i++)C.push(mk("rect",{x:X0+i*CP,y:YC,width:TW,height:TH,rx:3},"fill:var(--b);stroke:var(--surface);stroke-width:1.5;opacity:0;transition:opacity .2s,fill .2s"));
+for(i=0;i<SN;i++){
+  S.push(mk("rect",{x:sx(i),y:YS,width:TW,height:TH,rx:3},(i%2?"fill-opacity:.72;":"")+"fill:var(--b);stroke:var(--surface);stroke-width:1.5;opacity:0;transition:opacity .2s,fill .2s"));
+  H.push(i%BAND?mk("rect",{x:sx(i),y:YS,width:TW-SP,height:TH},"fill:url(#shH);opacity:0;transition:opacity .2s"):null);
+}
+tx(X0+TW+3,YC+TH+26,"▲ ช่องกันชน (พื้นที่ที่เสียไป)","fill:var(--muted)");
+tx(sx(1),YS+TH+26,"▲ ส่วนที่ถูกทับ หัวอ่านอ่านเฉพาะแถบที่เหลือ","fill:var(--muted)");
+var hC=mk("rect",{x:X0,y:YC-6,width:TW,height:TH+12,rx:4,fill:"none"},"stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3;opacity:0");
+var hS=mk("rect",{x:X0,y:YS-6,width:TW,height:TH+12,rx:4,fill:"none"},"stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3;opacity:0");
+var busy=false,nC=0,nS=0,out=document.getElementById("shOut"),bW=document.getElementById("shWrite"),bE=document.getElementById("shEdit"),bR=document.getElementById("shReset");
+function btn(d){bW.disabled=d;bE.disabled=d;bR.disabled=d;}
+function bars(c,s,max,ctxt,stxt){document.getElementById("shBc").style.width=(c/max*100)+"%";document.getElementById("shBs").style.width=(s/max*100)+"%";document.getElementById("shTc").textContent=ctxt;document.getElementById("shTs").textContent=stxt;}
+function counts(){document.getElementById("shTc").textContent=nC+" แทร็ก";document.getElementById("shTs").textContent=nS+" แทร็ก";}
+function head(h,x){h.setAttribute("x",x);h.style.opacity=1;}
+function reset(){
+  var k;for(k=0;k<CN;k++){C[k].style.opacity=0;C[k].style.fill="var(--b)";}
+  for(k=0;k<SN;k++){S[k].style.opacity=0;S[k].style.fill="var(--b)";if(H[k])H[k].style.opacity=0;}
+  hC.style.opacity=0;hS.style.opacity=0;nC=0;nS=0;bars(0,0,1,"","");
+}
+function showAll(){var k;for(k=0;k<CN;k++)C[k].style.opacity=1;for(k=0;k<SN;k++){S[k].style.opacity=1;if(H[k])H[k].style.opacity=1;}nC=CN;nS=SN;}
+bW.addEventListener("click",async function(){
+  if(busy)return;busy=true;btn(true);reset();out.textContent="กำลังเขียนต่อเนื่องในพื้นที่เท่ากัน ...";
+  try{
+    for(var k=0;k<SN;k++){
+      if(k<CN){C[k].style.opacity=1;nC=k+1;head(hC,X0+k*CP);}else hC.style.opacity=0;
+      S[k].style.opacity=1;if(H[k])H[k].style.opacity=1;nS=k+1;head(hS,sx(k));counts();
+      await sl(170);
+    }
+    hC.style.opacity=0;hS.style.opacity=0;
+    out.innerHTML="พื้นที่เท่ากัน: CMR ได้ <b class=\"mono\">"+nC+" แทร็ก</b> ส่วน SMR ได้ <b class=\"mono\">"+nS+" แทร็ก</b> (มากกว่า "+(nS/nC).toFixed(1)+" เท่าในภาพนี้) <mark>เพราะไม่ต้องเว้นช่องกันชนทุกแทร็ก</mark> แต่การเขียนแบบนี้ต้องเรียงไปข้างหน้าเท่านั้น ลองกดแก้ไฟล์ดูว่าเกิดอะไรขึ้นถ้าต้องแก้แทร็กกลางแถบ";
+  }finally{busy=false;btn(false);}
+});
+bE.addEventListener("click",async function(){
+  if(busy)return;busy=true;btn(true);
+  try{
+    var end=Math.floor(T/BAND)*BAND+BAND-1,g,steps=end-T+1;
+    if(nS<SN){reset();showAll();}
+    for(g=0;g<SN;g++)S[g].style.fill="var(--b)";for(g=0;g<CN;g++)C[g].style.fill="var(--b)";
+    hC.style.opacity=0;hS.style.opacity=0;bars(0,0,1,"","");
+    out.textContent="กำลังแก้ข้อมูลในแทร็กที่ 3 ...";
+    head(hC,X0+T*CP);head(hS,sx(T));C[T].style.fill="var(--c)";S[T].style.fill="var(--c)";
+    await sl(700);
+    out.innerHTML="<b>CMR:</b> เขียนแทร็กที่ 3 ใหม่แทร็กเดียวจบ เพราะมีช่องกันชนคั่น<br><b>SMR:</b> หัวเขียนกว้างจึงทับแทร็กที่ซ้อนอยู่ข้างหลังไปด้วย ข้อมูลในแทร็กเหล่านั้นเสียหมด (สีแดงส้ม)";
+    bars(1,0,steps,"1 แทร็ก","");
+    for(g=T+1;g<=end;g++)S[g].style.fill="var(--warn)";
+    await sl(1300);
+    for(g=T+1;g<=end;g++){
+      head(hS,sx(g));S[g].style.fill="var(--a)";
+      bars(1,g-T+1,steps,"1 แทร็ก",(g-T+1)+" แทร็ก");
+      out.textContent="SMR กำลังเขียนข้อมูลเดิมกลับลงแทร็กที่ซ้อนอยู่ข้างหลัง ... "+(g-T)+" จาก "+(steps-1);
+      await sl(420);
+    }
+    bars(1,steps,steps,"1 แทร็ก",steps+" แทร็ก");
+    out.innerHTML="แก้ไฟล์เดียวกัน: CMR เขียนใหม่ <b class=\"mono\">1 แทร็ก</b> แต่ SMR ต้องเขียนใหม่ <b class=\"mono\">"+steps+" แทร็ก</b> (จากแทร็กที่ 3 ไปจนท้ายแถบ) <mark>นี่คือเหตุที่ SMR ได้ความจุมากขึ้นแต่เขียนช้าลง</mark> โดยเฉพาะเวลาแก้หรือเขียนทับข้อมูลกลางแถบ ไดรฟ์จริงจึงมีโซนแคชแบบ CMR รับไฟล์เล็กไว้ก่อน แล้วค่อยเรียงลงแถบทีหลัง";
+    await sl(1200);
+    for(g=0;g<SN;g++)S[g].style.fill="var(--b)";for(g=0;g<CN;g++)C[g].style.fill="var(--b)";hC.style.opacity=0;hS.style.opacity=0;
+  }finally{busy=false;btn(false);}
+});
+bR.addEventListener("click",function(){if(busy)return;reset();out.innerHTML="กด <b>เขียนต่อเนื่อง</b> เพื่อดูว่าในพื้นที่เท่ากัน แต่ละแบบเขียนได้กี่แทร็ก แล้วกด <b>แก้ไฟล์ที่แทร็กที่ 3</b> เพื่อดูราคาของการซ้อนทับ";});
+})();
+    </script>
+  </details>
 </section>
 
 <!-- ============ 2 ============ -->
 <section class="chap" id="expn">
   <div class="eyebrow">บทที่ 2</div>
   <h2>Seagate Expansion Desktop กับ WD My Passport</h2>
-  <p class="sub">ทั้งคู่เป็น HDD ใช้งานแบบเสียบแล้วใช้เลย ต่างกันที่ขนาดจานข้างใน ซึ่งลากเอาเรื่องไฟเลี้ยง ความจุ ความเร็ว และการพกพาตามมาหมด (ในที่นี้ "Passport" หมายถึง WD My Passport)</p>
+  <p class="sub">ทั้งคู่เป็น HDD ใช้งานแบบเสียบแล้วใช้เลย <mark>ต่างกันที่ขนาดจานข้างใน</mark> ซึ่งลากเอาเรื่องไฟเลี้ยง ความจุ ความเร็ว และการพกพาตามมาหมด (ในที่นี้ "Passport" หมายถึง WD My Passport)</p>
 
   <div class="prod">
     <div class="card">
@@ -375,7 +791,7 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:13.5px}
     <p class="note">คะแนนเป็นการเทียบเชิงสัมพัทธ์ระหว่างสองรุ่นนี้ ประเมินจากคุณลักษณะทั่วไปของไดรฟ์ 3.5 นิ้วกับ 2.5 นิ้ว ไม่ใช่ผลวัดจริง ตัวเลขจริงต่างกันตามรุ่นและความจุ</p>
   </div>
 
-  <div class="card tbl" style="margin-top:16px">
+  <details class="card tbl fold" style="margin-top:16px"><summary>ตารางสเปกเทียบสองรุ่น <span class="op-hint"></span></summary>
     <table class="specs">
       <thead><tr><th></th><th class="ha">Expansion Desktop</th><th class="hb">My Passport</th></tr></thead>
       <tbody>
@@ -392,7 +808,83 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:13.5px}
       </tbody>
     </table>
     <p class="note">ตัวเลขเป็นค่าโดยประมาณจากรุ่นที่ขายทั่วไป เช็กสเปกบนกล่องและเว็บผู้ผลิตของรุ่นที่จะซื้อจริงอีกครั้ง โดยเฉพาะรุ่นที่ความจุต่างกัน</p>
-  </div>
+  </details>
+
+  <details class="card fold" style="margin-top:16px" id="smrchk"><summary>ไดรฟ์ตัวไหนเป็น SMR หรือ CMR ดูยังไง <span class="op-hint"></span></summary>
+    <p class="sub" style="font-size:14.5px;margin-top:0"><mark>ส่วนใหญ่กล่องและโฆษณาไม่เขียนบอก</mark> และ SMR แบบที่ขายทั่วไป (drive-managed) ออกแบบให้ระบบมองเห็นเหมือน CMR โปรแกรมดูสุขภาพดิสก์จึงมักไม่ระบุให้ ต้องไล่เช็กตามขั้นตอนนี้</p>
+    <ol class="rcv-steps">
+      <li><b>หารุ่นของดิสก์ข้างใน</b> ไม่ใช่รุ่นของกล่อง เช่น กล่องชื่อ Expansion หรือ My Passport แต่ดิสก์ข้างในมีเลขรุ่นของมันเอง (ขึ้นต้น ST... ของ Seagate หรือ WD... ของ WD) ดูได้จากโปรแกรมอย่าง CrystalDiskInfo บน Windows หรือ System Information บน Mac ถ้าบริดจ์ของกล่องไม่ส่งเลขรุ่นออกมา อาจต้องถอดดิสก์ออกมาอ่านสติกเกอร์ ซึ่งมักทำให้หมดประกัน</li>
+      <li><b>เอาเลขรุ่นไปเทียบกับรายการของผู้ผลิต</b> ผู้ผลิตหลักประกาศรายการ SMR/CMR ของบางสายผลิตภัณฑ์ไว้บนเว็บ ค้นด้วยเลขรุ่นต่อท้ายคำว่า SMR หรือ CMR และดูเอกสารสเปกของรุ่นนั้นอีกที</li>
+      <li><b>ดูเบาะแสจากความจุและขนาด</b> ไดรฟ์ 2.5 นิ้วที่ความจุสูง (ราว 2 TB ขึ้นไป) มีโอกาสเป็น SMR สูง เพราะต้องยัดข้อมูลใน 1 หรือ 2 จานบาง ๆ ส่วนไดรฟ์ 3.5 นิ้วความจุสูงมาก มักเป็น CMR แต่รุ่นราคาประหยัดบางรุ่นเป็น SMR เหมือนกัน</li>
+      <li><b>ทดสอบเขียนไฟล์ใหญ่ต่อเนื่อง</b> เขียนไฟล์รวมกันหลายสิบถึงร้อยกว่า GB แล้วดูกราฟความเร็ว ถ้าช่วงแรกเร็วแล้ว<mark>ตกฮวบค้างอยู่ที่ระดับต่ำ</mark> มีโอกาสเป็น SMR (แคชเต็ม) แต่เป็นเพียงข้อสงสัย ไม่ใช่หลักฐานเด็ดขาด เพราะความร้อนหรือสายก็ทำให้ช้าได้</li>
+    </ol>
+    <p class="note" style="margin-top:10px">ระวัง: รุ่นการตลาดเดียวกันอาจเปลี่ยนดิสก์ข้างในตามล็อตการผลิต ดังนั้นเช็กที่เลขรุ่นของดิสก์ที่อยู่ในมือเสมอ</p>
+
+    <div class="tbl" style="margin-top:8px"><table class="specs">
+      <thead><tr><th></th><th class="ha">Expansion Desktop (3.5 นิ้ว)</th><th class="hb">My Passport (2.5 นิ้ว)</th></tr></thead>
+      <tbody>
+        <tr><th>แนวโน้มทั่วไป</th><td>ขึ้นกับความจุและล็อต รุ่นความจุสูงมักเป็น CMR ส่วนรุ่นความจุกลาง ๆ บางรุ่นเป็น SMR</td><td>ความจุสูง (ราว 2 TB ขึ้นไป) มีโอกาสเป็น SMR สูง ความจุ 1 TB มีโอกาสเป็น CMR มากกว่า</td></tr>
+        <tr><th>ตอบได้แน่ไหม</th><td>ไม่ได้ ต้องเช็กเลขรุ่นดิสก์ข้างในของตัวที่ซื้อ</td><td>ไม่ได้ ต้องเช็กเลขรุ่นดิสก์ข้างในของตัวที่ซื้อ</td></tr>
+        <tr><th>ผลถ้าเป็น SMR</th><td>เขียนไฟล์ใหญ่ต่อเนื่องนาน ๆ แล้วความเร็วตก เช่นตอนถ่ายโอนฟุตเทจทั้งการ์ด</td><td>เหมือนกัน และเป็นไดรฟ์ที่มักใช้เป็นที่สำรองงาน จึงเจอบ่อย</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">ตารางนี้เป็นแนวโน้มทั่วไปจากความรู้ของผม ไม่ได้ตรวจกับรายการรุ่นของผู้ผลิตในรอบนี้ อย่าใช้ตัดสินใจซื้อโดยไม่เช็กเลขรุ่นจริง</p>
+  </details>
+
+  <details class="card fold" id="why" style="margin-top:16px"><summary>ทำไมลูกใหญ่ที่เสียบไฟถึงอ่านเขียนได้ดีกว่า <span class="op-hint"></span></summary>
+    <p class="sub" style="font-size:15px;margin-top:6px">ความจริงคือ<mark>ไม่ได้ "เขียนด้วยวิธีคนละแบบ" เป็นหลัก</mark> <mark>ผลต่างมาจากฟิสิกส์ของจาน พลังงานที่ได้รับ และเทคนิคเรียงแทร็กของบางรุ่น</mark> ลองเล่นทีละข้อ</p>
+    <div class="tabs" id="whyTabs" role="group" aria-label="เหตุผล">
+      <button type="button" data-p="p1" aria-pressed="true">1 · ขนาดจานและรอบหมุน</button>
+      <button type="button" data-p="p2" aria-pressed="false">2 · ไฟเลี้ยง</button>
+      <button type="button" data-p="p3" aria-pressed="false">3 · วิธีเรียงแทร็ก CMR / SMR</button>
+    </div>
+
+    <div class="panel" id="p1">
+      <p style="font-size:15px">ข้อมูลที่หัวอ่านรับได้ต่อวินาที เท่ากับจำนวนข้อมูลที่อยู่บนแทร็กหนึ่งรอบ คูณจำนวนรอบต่อวินาที <mark>จานใหญ่มีแทร็กรอบนอกที่ยาวกว่า จึงเก็บข้อมูลต่อรอบได้มากกว่า</mark></p>
+      <div class="row" style="margin-top:10px"><span class="mono" style="font-size:13.5px;color:var(--muted)">รอบหมุนของลูกใหญ่:</span>
+        <div class="seg" id="rpmBig" role="group" aria-label="รอบหมุนลูกใหญ่"><button type="button" data-r="5400" aria-pressed="false">5,400</button><button type="button" data-r="7200" aria-pressed="true">7,200</button></div></div>
+      <div class="discs" aria-hidden="true">
+        <div class="dwrap"><div class="disc" id="dBig" style="width:190px;height:190px"></div>Expansion (3.5 นิ้ว)</div>
+        <div class="dwrap"><div class="disc pp" id="dPp" style="width:130px;height:130px"></div>My Passport (2.5 นิ้ว)</div>
+      </div>
+      <div class="eq" id="eq1" aria-live="polite"></div>
+    </div>
+
+    <div class="panel" id="p2" hidden>
+      <p style="font-size:15px">มอเตอร์ที่หมุนจานใหญ่ 7,200 รอบ และแขนหัวอ่านที่ขยับเร็ว ต้องใช้พลังงานมากกว่าที่พอร์ต USB ให้ได้ <mark>ลูกพกพาจึงต้องใช้มอเตอร์เบาและช้ากว่า เพื่อให้อยู่ในงบไฟของสาย</mark></p>
+      <div style="margin-top:10px">
+        <div class="pbar"><span class="k">พอร์ต USB-A 3.0</span><span class="t"><span class="f" id="w1" style="display:block;width:22%;background:var(--b)"></span></span><span class="v mono" id="wv1">4.5 W</span></div>
+        <div class="pbar"><span class="k">อะแดปเตอร์ 12 V ของลูกใหญ่</span><span class="t"><span class="f" id="w2" style="display:block;width:80%;background:var(--a)"></span></span><span class="v mono">ราว 12–20 W</span></div>
+      </div>
+      <div class="row"><button class="btn ghost" id="hubBtn" type="button">ลองต่อผ่านฮับที่ไม่มีไฟ</button></div>
+      <div class="eq" id="eq2" aria-live="polite">ต่อพอร์ตตรงบนคอมพิวเตอร์ ใช้สายที่ให้มาและสั้น ๆ ไดรฟ์พกพาได้ไฟเต็มที่ที่พอร์ตจะให้ได้</div>
+      <p class="note">ค่ากำลังไฟเป็นค่าโดยประมาณจากข้อกำหนด USB 3.0 (5 V × 0.9 A) และอะแดปเตอร์ทั่วไปของไดรฟ์ 3.5 นิ้ว ตรวจของจริงบนฉลากอะแดปเตอร์</p>
+    </div>
+
+    <div class="panel" id="p3" hidden>
+      <p style="font-size:15px">นี่คือจุดที่ "วิธีเขียน" ต่างกันจริง <b>CMR</b> เขียนแต่ละแทร็กแยกกัน <b>SMR</b> เขียนแทร็กซ้อนทับกันเหมือนกระเบื้องหลังคา เก็บข้อมูลได้เยอะกว่า แต่ถ้าจะแก้แทร็กกลางแถบ <mark>ต้องเขียนแทร็กที่เหลือในแถบใหม่ทั้งหมด</mark></p>
+      <div class="row"><div class="seg" id="smrSeg" role="group" aria-label="แบบการเขียน"><button type="button" data-m="cmr" aria-pressed="true">CMR · แยกแทร็ก</button><button type="button" data-m="smr" aria-pressed="false">SMR · ซ้อนทับ</button></div>
+        <button class="btn" id="smrBtn" type="button">แก้ไฟล์ในแทร็กที่ 3</button></div>
+      <div class="trks" id="trks" aria-hidden="true"></div>
+      <div class="eq" id="eq3" aria-live="polite"></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:22px 0 14px">
+      <p style="font-size:15px"><b>จำลองการเขียนและอ่านเทียบกัน</b> เลือกสถานการณ์แล้วกดเริ่ม ดูว่า CMR กับ SMR ต้องทำงานต่างกันแค่ไหน ทั้งสองฝั่งเริ่มจากข้อมูลเดิมเหมือนกัน (แทร็ก 1 ถึง 8 มีข้อมูลอยู่แล้ว)</p>
+      <div class="row"><div class="seg" id="smSc" role="group" aria-label="สถานการณ์">
+        <button type="button" data-s="new" aria-pressed="true">เขียนไฟล์ใหม่ต่อท้าย</button>
+        <button type="button" data-s="edit" aria-pressed="false">แก้ไฟล์กลางแถบ</button>
+        <button type="button" data-s="long" aria-pressed="false">เขียนต่อเนื่องนาน</button>
+        <button type="button" data-s="read" aria-pressed="false">อ่านไฟล์</button></div>
+        <button class="btn" id="smGo" type="button">เริ่มจำลอง</button></div>
+      <div class="sm2" aria-hidden="true">
+        <div class="sml" id="smL-cmr"><div class="smh">CMR <span>แทร็กแยกกัน</span></div><div id="smT-cmr"></div><div class="smst" id="smS-cmr"></div></div>
+        <div class="sml shing" id="smL-smr"><div class="smh">SMR <span>แทร็กซ้อนทับ</span></div><div id="smT-smr"></div><div class="smst" id="smS-smr"></div></div>
+      </div>
+      <div class="smk"><span><i style="background:var(--hdd);opacity:.55"></i>ข้อมูลเดิม</span><span><i style="background:var(--c)"></i>เขียนใหม่</span><span><i style="background:var(--b)"></i>ต้องเขียนซ้ำ (ข้อมูลเดิมที่โดนซ้อน)</span><span><i style="background:var(--a)"></i>อ่าน</span><span><i style="background:var(--warn)"></i>ช้าลง (แคชเต็ม)</span><span><i style="border:1px dashed var(--c)"></i>โซนแคช CMR ในไดรฟ์ SMR</span></div>
+      <div class="readout" id="smOut" aria-live="polite">เลือกสถานการณ์แล้วกด "เริ่มจำลอง"</div>
+      <p class="note">1 หน่วยเวลา = เขียนหรืออ่านหนึ่งแทร็กด้วยความเร็วปกติ ใช้เทียบสัดส่วนเท่านั้น ไม่ใช่เวลาจริง ในสถานการณ์เขียนต่อเนื่องนาน สมมติว่าโซนแคชจุ 4 แทร็กและหลังแคชเต็มความเร็วเหลือราว 30% (ตัวเลขสมมติเพื่อให้เห็นภาพ ไดรฟ์จริงต่างกันตามรุ่น) แถบ SMR จริงยาวหลายสิบถึงหลายร้อยแทร็ก ที่นี่ย่อเหลือ 12 เพื่อให้ดูทัน</p>
+      <p class="note">SMR พบบ่อยในไดรฟ์พกพา 2.5 นิ้วที่ความจุสูง และบางรุ่นของไดรฟ์ 3.5 นิ้วด้วย ดูสเปกหรือเอกสารของรุ่นที่จะซื้อว่าเป็น CMR หรือ SMR ไดรฟ์ SMR มักมีแคชแบบ CMR ไว้พักข้อมูล เขียนไม่เยอะก็แทบไม่รู้สึก แต่<mark>เขียนต่อเนื่องนานหรือแก้ไฟล์เดิมบ่อยจะเห็นความเร็วตกชัด</mark></p>
+    </div>
+  </details>
 </section>
 
 <!-- ============ 3 ============ -->
@@ -425,13 +917,98 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:13.5px}
       </div>
     </div>
     <div id="lanes" style="margin-top:14px"></div>
-    <p class="note">ความเร็วที่ใช้เป็นค่ากลางโดยประมาณ ไดรฟ์จริงขึ้นกับรุ่น พอร์ต สายต่อ และความจุที่เหลือ ช่วงไฟล์เล็กจำนวนมาก HDD ช้าลงมากเพราะหัวอ่านต้องวิ่งไปมา</p>
+    <p class="note">ความเร็วที่ใช้เป็นค่ากลางโดยประมาณ ไดรฟ์จริงขึ้นกับรุ่น พอร์ต สายต่อ และความจุที่เหลือ <mark>ช่วงไฟล์เล็กจำนวนมาก HDD ช้าลงมาก</mark>เพราะหัวอ่านต้องวิ่งไปมา</p>
   </div>
 </section>
 
-<!-- ============ 4 ============ -->
-<section class="chap" id="ssd">
+<!-- ============ 4 (Format) ============ -->
+<section class="chap" id="fmt">
   <div class="eyebrow">บทที่ 4</div>
+  <h2>Format แต่ละแบบ ต่างกันยังไง</h2>
+  <p class="sub">Format คือระบบไฟล์ (file system) ซึ่งเป็นสมุดจดว่าไฟล์ไหนอยู่ตรงไหนบนจาน <mark>ความเร็วสูงสุดของฮาร์ดดิสก์ถูกกำหนดโดยจานและหัวอ่าน</mark> Format จึงเปลี่ยนความเร็วไม่ได้มากนักสำหรับไฟล์ก้อนใหญ่ <mark>แต่ส่งผลมากกับไฟล์เล็กเยอะ ๆ</mark> การแตกกระจาย ไดรเวอร์ และความปลอดภัยเมื่อถอดสายผิดวิธี</p>
+
+  <div class="card">
+    <div class="h3" style="font-family:var(--f-display);font-size:18px">เลือก Format เพื่อดูรายละเอียด</div>
+    <div class="fcards" id="fcards"></div>
+    <div class="fdet">
+      <dl class="kv" id="fkv"></dl>
+      <div id="fwhy"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px" id="faCard">
+    <div class="h3" style="font-family:var(--f-display);font-size:18px">ดูว่าแต่ละ Format ทำงานข้างในยังไง (เล่นเองอัตโนมัติ)</div>
+    <p class="sub" style="font-size:14.5px;margin-bottom:0">ภาพจำลองหัวอ่านของ HDD อ่านไฟล์ที่ถูกแก้มาหลายรอบที่ถูกแก้มาหลายรอบ ช่องลายทางคือตารางหรือดัชนีของระบบไฟล์ ช่องสีคือไฟล์ จุดดำคือหัวอ่าน แถบด้านล่างคือจำนวนครั้งที่หัวต้องกระโดดไปคนละที่ (ยิ่งยาวยิ่งช้า)</p>
+    <div class="fa-grid" id="faGrid"></div>
+    <p class="note">ตำแหน่งไฟล์เป็นตัวอย่างสมมติของไฟล์ที่ถูกแก้มาหลายรอบ ของจริงขึ้นกับการใช้งานและพื้นที่ว่างตอนนั้น ภาพนี้แสดงบน HDD บน SSD ไม่มีหัวอ่านให้กระโดด ทุก Format จึงใกล้เคียงกันมากกว่า</p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="h3" style="font-family:var(--f-display);font-size:18px">ทำไมความเร็วต่างกัน: ลองคัดลอกไฟล์</div>
+    <p class="sub" style="font-size:15px">ระบบไฟล์แบ่งพื้นที่เป็น "คลัสเตอร์" ไฟล์ทุกไฟล์ใช้พื้นที่เป็นจำนวนเต็มของคลัสเตอร์ คลัสเตอร์ใหญ่ ไฟล์ใหญ่ ต้องจัดสรรน้อยครั้งกว่า แต่ไฟล์เล็กจะเสียพื้นที่ส่วนเกิน ลากเพื่อดูผล</p>
+    <div class="grid2">
+      <div><label class="l" for="szR">ขนาดไฟล์ <b class="mono" id="szV"></b></label><input type="range" id="szR" min="0" max="100" step="1" value="40"></div>
+      <div><label class="l" for="cnR">จำนวนไฟล์ <b class="mono" id="cnV"></b></label><input type="range" id="cnR" min="0" max="100" step="1" value="35"></div>
+    </div>
+    <div class="tbl"><table class="cluster" id="ctab"></table></div>
+    <p class="note">คำนวณจากขนาดคลัสเตอร์ทั่วไปบนไดรฟ์ขนาดใหญ่ (ปรับได้ตอน Format) จำนวนคลัสเตอร์ต่อไฟล์คือจำนวนรายการที่ระบบต้องจัดสรรและบันทึก ยิ่งมากยิ่งมีงานธุรการต่อไฟล์ และมีโอกาสที่ไฟล์ใหญ่จะกระจายเป็นชิ้นบนจาน ซึ่งทำให้หัวอ่านต้องวิ่งเพิ่ม</p>
+  </div>
+
+  <details class="card fold" style="margin-top:16px"><summary>สรุป: อะไรทำให้ Format ช้าหรือเร็ว <span class="op-hint"></span></summary>
+    <p class="sub" style="font-size:14.5px;margin:4px 0 0">ห้าเรื่องที่ทำให้ Format เร็วหรือช้า ดูภาพทางซ้าย แล้วอ่านเหตุผลทางขวา</p>
+    <div class="fx">
+      <div class="fx-r" style="--cc:var(--p1)"><div><h4>1 · ไฟล์ใหญ่ต่อเนื่อง (วิดีโอ)</h4>
+        <div class="fx-g"><div class="fx-b"><span>FAT32</span><i style="width:100%"></i><em>100</em></div><div class="fx-b"><span>exFAT</span><i style="width:100%"></i><em>100</em></div><div class="fx-b"><span>NTFS</span><i style="width:100%"></i><em>100</em></div><div class="fx-b"><span>HFS+</span><i style="width:100%"></i><em>100</em></div><div class="fx-b"><span>APFS</span><i style="width:100%"></i><em>100</em></div><div class="fx-b"><span>ext4</span><i style="width:100%"></i><em>100</em></div></div>
+        <div class="fx-l">ความเร็วสัมพัทธ์ (ยาว = เร็ว)</div></div>
+        <p><mark>แทบเท่ากันทุก Format</mark> เพราะไฟล์ใหญ่ถูกอ่านเป็นเส้นตรงตามจานหมุน หัวอ่านแทบไม่ต้องเลื่อน ความเร็วจึงถูกกำหนดโดยจานและหัว ไม่ใช่ระบบไฟล์ ส่วนต่างเล็กน้อยมาจากไดรเวอร์ (เช่น NTFS บน Mac) และถ้าไฟล์แตกเป็นท่อน ๆ ก็ช้าลง ซึ่งเป็นเรื่องที่สี่</p></div>
+      <div class="fx-r" style="--cc:var(--p2)"><div><h4>2 · ไฟล์เล็กจำนวนมาก</h4>
+        <div class="fx-g"><div class="fx-b"><span>FAT32</span><i style="width:100%"></i><em>ช้า</em></div><div class="fx-b"><span>exFAT</span><i style="width:70%"></i><em></em></div><div class="fx-b"><span>NTFS</span><i style="width:30%"></i><em>เร็ว</em></div><div class="fx-b"><span>HFS+</span><i style="width:30%"></i><em></em></div><div class="fx-b"><span>APFS</span><i style="width:35%"></i><em></em></div><div class="fx-b"><span>ext4</span><i style="width:30%"></i><em></em></div></div>
+        <div class="fx-l">เวลาหาไฟล์ (ยาว = ช้า) ภาพเชิงแนวคิด</div></div>
+        <p>ก่อนอ่านไฟล์ต้องหาก่อนว่าอยู่ตรงไหน ระบบที่มี<mark>ดัชนีแบบต้นไม้ (NTFS, APFS, HFS+, ext4)</mark> กระโดดหาได้ในไม่กี่ก้าว แม้มีไฟล์เป็นแสนไฟล์ ส่วน FAT ต้องไล่รายการในโฟลเดอร์ทีละอัน ยิ่งโฟลเดอร์ยาวยิ่งช้า และบน HDD ทุกครั้งที่หาเสร็จก็ต้องเลื่อนหัวไปอ่านจริงอีกที</p></div>
+      <div class="fx-r" style="--cc:var(--p3)"><div><h4>3 · ไดรเวอร์</h4>
+        <div class="fx-g"><div class="fx-m"><span></span><b>Windows</b><b>Mac</b>
+          <b>FAT32</b><span class="fx-y">✓ เขียนได้</span><span class="fx-y">✓ เขียนได้</span>
+          <b>exFAT</b><span class="fx-y">✓ เขียนได้</span><span class="fx-y">✓ เขียนได้</span>
+          <b>NTFS</b><span class="fx-y">✓ เขียนได้</span><span class="fx-h">อ่านอย่างเดียว</span>
+          <b>HFS+</b><span class="fx-n">ต้องเสริม</span><span class="fx-y">✓ เขียนได้</span>
+          <b>APFS</b><span class="fx-n">ต้องเสริม</span><span class="fx-y">✓ เขียนได้</span>
+          <b>ext4</b><span class="fx-n">ต้องเสริม</span><span class="fx-n">ต้องเสริม</span></div></div></div>
+        <p><mark>ถ้าระบบไม่รองรับในตัว ต้องลงไดรเวอร์เสริมจากภายนอก</mark> ซึ่งมักช้ากว่า เสี่ยงกว่า และอาจไม่เสถียรหลังอัปเดตระบบ เช่น Mac เขียน NTFS เองไม่ได้ ถ้าใช้ไดรฟ์ข้ามระบบ exFAT คือทางที่ไม่ต้องลงอะไรเพิ่ม</p></div>
+      <div class="fx-r" style="--cc:var(--p4)"><div><h4>4 · การแตกกระจาย</h4>
+        <div class="fx-g"><div class="fx-l">ไฟล์ติดกัน (อ่านต่อเนื่อง)</div><div class="fx-s"><i class="u"></i><i class="u"></i><i class="u"></i><i class="u"></i><i class="u"></i><i class="u"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="fx-l">ไฟล์แตกกระจาย (หัวต้องกระโดด)</div><div class="fx-s"><i class="u"></i><i></i><i class="u"></i><i></i><i></i><i class="u"></i><i></i><i class="u"></i><i></i><i></i><i class="u"></i><i></i><i></i><i class="u"></i><i></i><i></i></div></div></div>
+        <p>ไฟล์ถูกเก็บเป็นท่อนเมื่อพื้นที่ว่างไม่ติดกัน <mark>FAT และ exFAT เขียนลงที่ว่างแรกที่เจอ</mark> ลบและเขียนซ้ำบ่อยก็กระจาย ส่วน APFS เขียนข้อมูลใหม่ไปที่ใหม่เสมอ (copy-on-write) ซึ่งไม่เป็นปัญหาบน SSD แต่บน HDD หัวอ่านต้องเลื่อนตามทุกท่อน ระบบที่จองพื้นที่ล่วงหน้าและเก็บเป็น extent (NTFS, ext4) แตกน้อยกว่า</p></div>
+      <div class="fx-r" style="--cc:var(--p5)"><div><h4>5 · Journal</h4>
+        <div class="fx-g"><div class="fx-l">มี journal</div><div class="fx-j"><span>จดแผน</span>→<span>เขียนข้อมูล</span>→<span class="a">ขีดฆ่า ✓</span></div><div class="fx-l">ถอดสายกลางทาง: เปิดสมุดดูแผน ทำต่อหรือย้อนกลับได้</div>
+        <div class="fx-l" style="margin-top:6px">ไม่มี journal</div><div class="fx-j"><span>เขียนตรง ๆ</span>→<span class="x">ถอดสาย ✗</span>→<span class="x">โครงสร้างพัง</span></div></div></div>
+        <p>NTFS, HFS+ (แบบ Journaled) และ ext4 <mark>จดแผนการเขียนไว้ก่อน</mark> ถ้าไฟดับหรือถอดสายกลางทาง ระบบดูสมุดแล้วทำต่อหรือย้อนกลับได้ ฟื้นตัวเร็วและเสียหายน้อย แลกกับเวลาที่เสียไปจดเล็กน้อย FAT32 กับ exFAT ไม่มี จึงต้อง Eject ทุกครั้ง ไม่เช่นนั้นตารางไฟล์อาจพังและไฟล์หาย (ดูผลในหัวข้อทำตกด้านล่าง)</p></div>
+    </div>
+  </details>
+
+  <div class="card" style="margin-top:16px">
+    <div class="h3" style="font-family:var(--f-display);font-size:18px">ควร Format เป็นอะไร</div>
+    <div class="grid2">
+      <div><span class="l">ใช้กับระบบอะไร</span>
+        <div class="seg" id="osSeg" role="group" aria-label="ระบบ">
+          <button type="button" data-o="win" aria-pressed="false">Windows</button>
+          <button type="button" data-o="mac" aria-pressed="false">Mac</button>
+          <button type="button" data-o="both" aria-pressed="true">Windows + Mac</button>
+          <button type="button" data-o="linux" aria-pressed="false">Linux</button>
+          <button type="button" data-o="tv" aria-pressed="false">ทีวี / คอนโซล / กล้อง</button>
+        </div></div>
+      <div><span class="l">มีไฟล์ใหญ่กว่า 4 GB ไหม</span>
+        <div class="seg" id="bigSeg" role="group" aria-label="ไฟล์ใหญ่">
+          <button type="button" data-b="1" aria-pressed="true">มี (วิดีโอ)</button>
+          <button type="button" data-b="0" aria-pressed="false">ไม่มี</button>
+        </div></div>
+    </div>
+    <div class="recbox" id="rec" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="chap" id="ssd">
+  <div class="eyebrow">บทที่ 5</div>
   <h2>HDD กับ SSD ต่างกันตรงไหน</h2>
   <p class="sub">HDD เก็บข้อมูลบนจานที่หมุน SSD เก็บในชิปแฟลช ไม่มีชิ้นส่วนเคลื่อนไหวเลย สองอย่างนี้ลากเอาความเร็ว ความทน เสียง และราคาแตกต่างกันตามมา</p>
 
@@ -458,11 +1035,256 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:13.5px}
 
   <div class="card lanes">
     <h3 style="font-size:18px">ลองอ่านไฟล์เล็กกระจัดกระจาย 24 ชิ้น</h3>
-    <p class="sub" style="font-size:14.5px">สถานการณ์ที่ HDD เสียเปรียบที่สุด คือต้องกระโดดไปคนละตำแหน่งทุกครั้ง (ภาพเร่งเวลาให้ดูทัน)</p>
+    <p class="sub" style="font-size:14.5px"><mark>สถานการณ์ที่ HDD เสียเปรียบที่สุด คือต้องกระโดดไปคนละตำแหน่งทุกครั้ง</mark> (ภาพเร่งเวลาให้ดูทัน)</p>
     <div class="laneS"><b class="h" style="color:var(--hdd)">HDD</b><div class="files" id="fH"></div><span class="mono" id="tH">รอเริ่ม</span></div>
     <div class="laneS"><b style="color:var(--c)">SSD</b><div class="files" id="fS"></div><span class="mono" id="tS">รอเริ่ม</span></div>
     <div class="row"><button class="btn" id="randBtn" type="button">เริ่มอ่าน</button></div>
     <p class="note">เวลาจริงโดยประมาณ: HDD ราว 12 ms ต่อไฟล์ รวมราว 290 ms · SSD ราว 0.1 ms ต่อไฟล์ รวมราว 2.4 ms</p>
+  </div>
+
+  <div class="card" style="margin-top:16px" id="ejCard">
+    <h3 style="font-size:18px;margin:0 0 6px">ถอดฮาร์ดดิสก์: กด Eject เทียบกับดึงสายเลย (แต่ละ Format)</h3>
+    <p class="sub" style="font-size:14.5px;margin-bottom:0"><mark>Eject คือการสั่งให้ระบบเขียนข้อมูลที่ค้างอยู่ในแคชลงไดรฟ์ให้หมด แล้วตั้งธงว่า "สะอาด" ก่อนปลดไดรฟ์</mark> ถ้าดึงสายเลย ข้อมูลในแคชหายไปพร้อมไฟ และธงยังค้างเป็น "สกปรก" ผลที่ตามมาต่างกันตาม Format โดยเฉพาะว่ามี journal หรือไม่ เลือก Format กับสถานการณ์ แล้วกดถอดทั้งสองแบบเทียบกันดู</p>
+    <div class="grid2">
+      <div><span class="l">Format</span><div class="seg" id="ejFmt" role="group" aria-label="Format">
+        <button type="button" data-f="fat32" aria-pressed="false">FAT32</button>
+        <button type="button" data-f="exfat" aria-pressed="false">exFAT</button>
+        <button type="button" data-f="ntfs" aria-pressed="true">NTFS</button>
+        <button type="button" data-f="hfs" aria-pressed="false">HFS+ Journaled</button>
+        <button type="button" data-f="apfs" aria-pressed="false">APFS</button>
+        <button type="button" data-f="ext4" aria-pressed="false">ext4</button></div></div>
+      <div><span class="l">ตอนถอด</span><div class="seg" id="ejSc" role="group" aria-label="สถานการณ์">
+        <button type="button" data-s="i" aria-pressed="false">เปิดทิ้งไว้เฉย ๆ</button>
+        <button type="button" data-s="w" aria-pressed="true">กำลังเขียนไฟล์ใหญ่</button></div></div>
+    </div>
+    <div class="row"><button class="btn" id="ejEject" type="button" style="background:#2b8a3e">กด Eject แล้วถอด</button><button class="btn" id="ejPull" type="button" style="background:var(--warn);color:#1b1b1b">ดึงสายเลย</button><button class="btn ghost" id="ejReset" type="button">รีเซ็ต</button></div>
+    <div class="ejlay"><div>
+      <svg id="ejSvg" viewBox="0 0 400 300" role="img" aria-label="ภาพตัดขวางฮาร์ดดิสก์ มีจานหมุน แขน และหัวอ่าน ตอนถอดสาย">
+        <rect class="case" x="4" y="4" width="392" height="292" rx="16"/>
+        <g data-part="platter"><g id="ejPlat" class="platg"><circle class="platter" cx="170" cy="150" r="120"/><g id="ejTracks"></g><g id="ejWritten"></g></g></g>
+        <circle class="hub" cx="170" cy="150" r="20"/><circle cx="170" cy="150" r="6" fill="var(--surface)"/>
+        <rect x="282" y="58" width="34" height="34" rx="8" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="299" y="50" text-anchor="middle" style="font-size:11px;font-family:var(--f-body);fill:var(--muted)">ที่จอดหัว</text>
+        <line id="ejArm" class="armline" x1="360" y1="270" x2="170" y2="150"/><circle class="pivot" cx="360" cy="270" r="14"/>
+        <circle id="ejHead" class="headdot" cx="170" cy="150" r="8"/>
+        <text id="ejBolt" x="40" y="46" style="font-size:34px;opacity:0;transition:opacity .2s">⚡</text>
+        <text id="ejTag" x="200" y="286" text-anchor="middle" style="font-size:13px;font-weight:600;font-family:var(--f-body);fill:var(--muted)"></text>
+      </svg>
+      <div class="smk"><span><i style="background:var(--b)"></i>เขียนลงจานแล้ว</span><span><i style="border:1px dashed var(--b)"></i>ค้างในแคช ยังไม่ลงจาน</span><span><i style="background:repeating-linear-gradient(45deg,var(--warn) 0 2px,transparent 2px 5px)"></i>หายเมื่อไฟดับ</span><span><i style="background:var(--hdd);opacity:.55"></i>ข้อมูลเดิม</span></div>
+    </div><div>
+    <div class="ejs" id="ejSteps" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
+    <div class="ejr"><span>ข้อมูลค้างในแคช</span><span class="ejb"><b id="ejCache"></b></span><em id="ejCacheV"></em></div>
+    <div class="ejr"><span>ไฟล์ที่กำลังเขียน</span><span class="ejb"><b id="ejFile"></b><b id="ejFileL" class="lost"></b></span><em id="ejFileV"></em></div>
+    <div class="ejr" style="grid-template-columns:150px 1fr"><span>ธงสถานะไดรฟ์</span><span><span class="ejflag" id="ejFlag"></span></span></div>
+    </div></div>
+    <div class="readout" id="ejOut" aria-live="polite"></div>
+    <div class="tbl" style="margin-top:10px"><table class="ejt" id="ejTab">
+      <thead><tr><th>Format</th><th>Eject แล้วถอด</th><th>ดึงตอนเปิดทิ้งไว้</th><th>ดึงตอนกำลังเขียน</th></tr></thead>
+      <tbody></tbody></table></div>
+    <p class="note">journal ช่วยให้ <mark>โครงสร้างระบบไฟล์ไม่พัง</mark> แต่ไม่ได้เก็บเนื้อไฟล์ที่เขียนค้างอยู่ ไฟล์นั้นยังขาดหรือเสียได้ และ journal ไม่ได้ป้องกันความเสียหายทางกายภาพ เช่น หัวอ่านของ HDD ที่ยังหมุนอยู่ตอนไฟขาด Windows รุ่นใหม่ตั้งไดรฟ์ถอดได้เป็นโหมด Quick removal (ปิดแคชเขียน) เป็นค่าเริ่มต้น จึงเสี่ยงน้อยลงตอนเปิดทิ้งไว้ แต่ถ้าเปลี่ยนเป็นโหมดประสิทธิภาพหรือใช้ Mac ยังควร Eject ทุกครั้ง ผลในตารางเป็นแนวโน้มทั่วไป ไม่ใช่การรับประกัน</p>
+    <script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function sl(ms){return new Promise(function(r){setTimeout(r,reduce?5:ms);});}
+var D={
+ fat32:{n:'FAT32',iL:'w',iT:'ปกติ แต่ระบบอาจเตือนให้สแกน',wL:'x',wT:'ตาราง FAT ไม่ตรงกับข้อมูลจริง ไฟล์ขาดท่อน คลัสเตอร์ลอย ต้องสแกนซ่อม เสี่ยงโฟลเดอร์หาย',jr:false},
+ exfat:{n:'exFAT',iL:'w',iT:'ปกติ แต่ระบบอาจเตือนให้สแกน',wL:'x',wT:'ไม่มี journal ธง dirty ค้าง ต้องสแกนซ่อม เสี่ยงไฟล์ลอยหรือพื้นที่ว่างคลาดเคลื่อน',jr:false},
+ ntfs:{n:'NTFS',iL:'g',iT:'ปกติ',wL:'w',wT:'โครงสร้างรอดด้วย journal ย้อนให้ตรงกัน แต่ไฟล์ที่เขียนค้างอยู่ขาดหรือเสีย',jr:true},
+ hfs:{n:'HFS+ Journaled',iL:'g',iT:'ปกติ (Mac เตือนว่าไม่ได้ Eject)',wL:'w',wT:'โครงสร้างรอดด้วย journal แต่ไฟล์ที่เขียนค้างอยู่ขาดหรือเสีย',jr:true},
+ apfs:{n:'APFS',iL:'g',iT:'ปกติ (Mac เตือนว่าไม่ได้ Eject)',wL:'w',wT:'copy-on-write ทำให้โครงสร้างสอดคล้องเสมอ ไฟล์ที่ยังเขียนไม่เสร็จขาดหรือหาย',jr:true},
+ ext4:{n:'ext4',iL:'g',iT:'ปกติ',wL:'w',wT:'journal กู้โครงสร้าง อาจต้องรัน fsck ตอนต่อใหม่ ไฟล์ที่เขียนค้างอยู่ขาด',jr:true}
+};
+var ORDER=['fat32','exfat','ntfs','hfs','apfs','ext4'],LV={g:'ไม่เสียหาย',w:'เสี่ยงบางส่วน',x:'เสี่ยงสูง'};
+var st={f:'ntfs',s:'w'},busy=false;
+var tb=$('#ejTab tbody'),steps=Array.prototype.slice.call($('#ejSteps').children);
+function cell(l,t){return '<td class="'+l+'">'+t+'</td>';}
+function table(){tb.innerHTML=ORDER.map(function(k){var d=D[k];return '<tr'+(k===st.f?' class="sel"':'')+'><th>'+d.n+'</th>'+cell('g','เขียนข้อมูลค้างลงไดรฟ์แล้ว ธงสะอาด')+cell(d.iL,d.iT)+cell(d.wL,d.wT)+'</tr>';}).join('');}
+function seg(id,key){var el=$(id);el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||busy)return;Array.prototype.forEach.call(el.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});st[key]=key==='f'?b.dataset.f:b.dataset.s;reset();});}
+seg('#ejFmt','f');seg('#ejSc','s');
+function set(i,cls,txt){steps[i].className=cls||'';if(txt!=null)steps[i].textContent=txt;}
+function bars(cache,file,lost){
+  $('#ejCache').className='';$('#ejCache').style.width=cache+'%';$('#ejCacheV').textContent=cache+'%';
+  $('#ejFile').style.width=file+'%';$('#ejFileL').style.width=lost+'%';
+  $('#ejFileV').textContent=st.s==='w'?(lost?file+'% (ขาด)':file+'%'):'ไม่มี';
+}
+function flag(t,c){var f=$('#ejFlag');f.textContent=t;f.className='ejflag'+(c?' '+c:'');}
+function reset(){
+  table();
+  var w=st.s==='w';
+  set(0,'','1 · รอสั่ง');set(1,'','2 · แคชถูกเขียนลงไดรฟ์');set(2,'','3 · ตั้งธงสถานะ');set(3,'','4 · ผล');
+  bars(w?70:8,w?62:0,0);flag('กำลังใช้งาน','');
+  $('#ejOut').innerHTML=w?'ตอนนี้กำลังเขียนไฟล์ใหญ่อยู่ (ไฟล์เขียนไปแล้ว 62% และมีข้อมูลค้างในแคช) กด <b>Eject</b> หรือ <b>ดึงสายเลย</b> เพื่อดูผล':'ไดรฟ์เปิดทิ้งไว้ ไม่มีงานเขียนค้าง มีข้อมูลค้างในแคชเล็กน้อย กด <b>Eject</b> หรือ <b>ดึงสายเลย</b> เพื่อดูผล';
+}
+function btn(d){['#ejEject','#ejPull','#ejReset'].forEach(function(s){$(s).disabled=d;});}
+$('#ejReset').addEventListener('click',function(){if(!busy)reset();});
+$('#ejEject').addEventListener('click',async function(){
+  if(busy)return;busy=true;btn(true);reset();var w=st.s==='w';
+  try{
+    set(0,'act','1 · สั่ง Eject');await sl(600);set(0,'ok','1 · สั่ง Eject ✓');
+    set(1,'act',w?'2 · รอเขียนไฟล์ให้เสร็จ แล้วเขียนแคชลงไดรฟ์':'2 · เขียนแคชลงไดรฟ์');
+    if(w){$('#ejFile').style.width='100%';$('#ejFileV').textContent='100%';}
+    $('#ejCache').style.width='0%';$('#ejCacheV').textContent='0%';await sl(1200);set(1,'ok','2 · เขียนแคชลงไดรฟ์ครบ ✓');
+    set(2,'act','3 · ตั้งธงสะอาด');await sl(500);flag('สะอาด ✓','g');set(2,'ok','3 · ธงสะอาด ✓');
+    await sl(400);set(3,'ok','4 · ปลดไดรฟ์ ถอดได้ปลอดภัย');
+    $('#ejOut').innerHTML='<b>'+D[st.f].n+' + Eject:</b> ข้อมูลที่ค้างอยู่ถูกเขียนลงไดรฟ์ครบ ธงเป็นสะอาด ระบบไฟล์ปิดงานเรียบร้อย ต่อใหม่ครั้งหน้าไม่ต้องตรวจซ่อม'+(w?' (ไฟล์ที่กำลังเขียนก็เสร็จครบก่อนถอด)':'')+' <b>ผล: '+LV.g+'</b>';
+  }finally{busy=false;btn(false);}
+});
+$('#ejPull').addEventListener('click',async function(){
+  if(busy)return;busy=true;btn(true);reset();var w=st.s==='w',d=D[st.f],lv=w?d.wL:d.iL,tx=w?d.wT:d.iT;
+  try{
+    set(0,'bad','1 · ดึงสายทันที');await sl(600);
+    set(1,'bad','2 · ข้อมูลในแคชหายพร้อมไฟ');
+    $('#ejCache').className='lost';
+    if(w){$('#ejFile').style.width='62%';$('#ejFileL').style.width='38%';$('#ejFileV').textContent='62% (ขาด)';}
+    await sl(900);
+    set(2,'bad','3 · ธงค้างเป็นสกปรก (dirty)');flag('สกปรก (dirty)','r');await sl(700);
+    set(3,lv==='g'?'ok':'bad','4 · ต่อใหม่: '+(lv==='g'?'ผ่าน':lv==='w'?'ต้องกู้โครงสร้าง':'ต้องสแกนซ่อม'));
+    $('#ejOut').innerHTML='<b>'+d.n+' + ดึงสายเลย'+(w?' ตอนกำลังเขียน':' ตอนเปิดทิ้งไว้')+':</b> '+tx+' <b>ผล: '+LV[lv]+'</b>'+(d.jr?'':' <mark>ไม่มี journal ให้ย้อนโครงสร้าง</mark>');
+  }finally{busy=false;btn(false);}
+});
+reset();
+})();
+    </script>
+    <script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)},NS="http://www.w3.org/2000/svg";
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function sl(ms){return new Promise(function(r){setTimeout(r,reduce?5:ms);});}
+var CX=170,CY=150,PX=360,PY=270,L=200,aMin=Math.atan2(120,190),aMax=aMin+Math.PI/6,APARK=1.24,KT=3;
+function hp(a){return {x:PX-L*Math.cos(a),y:PY-L*Math.sin(a)};}
+function rad(a){var h=hp(a);return Math.hypot(h.x-CX,h.y-CY);}
+function angFor(r){var lo=aMin,hi=aMax,i,m;for(i=0;i<30;i++){m=(lo+hi)/2;if(rad(m)<r)lo=m;else hi=m;}return (lo+hi)/2;}
+function TR(k){return 108-k*6.73;}
+var plat=$('#ejPlat'),tg=$('#ejTracks'),wr=$('#ejWritten'),arm=$('#ejArm'),head=$('#ejHead'),bolt=$('#ejBolt'),tag=$('#ejTag');
+var cur=APARK,tw=0,run=0,i;
+function mk(t,a,css,p){var e=document.createElementNS(NS,t),k;for(k in a)e.setAttribute(k,a[k]);if(css)e.setAttribute('style',css);(p||tg).appendChild(e);return e;}
+function draw(){var h=hp(cur);arm.setAttribute('x2',h.x);arm.setAttribute('y2',h.y);head.setAttribute('cx',h.x);head.setAttribute('cy',h.y);}
+function move(a,ms){var id=++tw;if(reduce){cur=a;draw();return Promise.resolve();}var a0=cur,t0=performance.now();return new Promise(function(res){function f(t){if(id!==tw){res();return;}var p=Math.min(1,(t-t0)/ms),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;cur=a0+(a-a0)*e;draw();if(p<1)requestAnimationFrame(f);else res();}requestAnimationFrame(f);});}
+for(i=0;i<12;i++)mk('circle',{cx:CX,cy:CY,r:TR(i).toFixed(1)},'fill:none;stroke:var(--line);stroke-width:3.5');
+function arc(r,d0,d1,css){var a0=d0*Math.PI/180,a1=d1*Math.PI/180;return mk('path',{d:'M'+(CX+r*Math.cos(a0)).toFixed(1)+' '+(CY+r*Math.sin(a0)).toFixed(1)+' A'+r.toFixed(1)+' '+r.toFixed(1)+' 0 '+((d1-d0)>180?1:0)+' 1 '+(CX+r*Math.cos(a1)).toFixed(1)+' '+(CY+r*Math.sin(a1)).toFixed(1),fill:'none'},css,wr);}
+function paint(w,pend,lost){
+  wr.innerHTML='';
+  arc(TR(1),10,250,'stroke:var(--hdd);stroke-width:3.5;opacity:.55');arc(TR(2),40,300,'stroke:var(--hdd);stroke-width:3.5;opacity:.55');arc(TR(5),0,200,'stroke:var(--hdd);stroke-width:3.5;opacity:.55');arc(TR(7),80,330,'stroke:var(--hdd);stroke-width:3.5;opacity:.55');
+  if(w>0)arc(TR(KT),0,Math.min(359.5,w*360),'stroke:var(--b);stroke-width:5');
+  if(pend>w)arc(TR(KT),w*360,Math.min(359.5,pend*360),lost?'stroke:var(--warn);stroke-width:5;stroke-dasharray:2 5':'stroke:var(--b);stroke-width:5;stroke-dasharray:3 3;opacity:.6');
+}
+function sc(){var b=document.querySelector('#ejSc button[aria-pressed="true"]');return b?b.dataset.s:'w';}
+function say(t,c){tag.textContent=t;tag.style.fill=c||'var(--muted)';}
+function gReset(){
+  run++;tw++;plat.classList.remove('stop');plat.style.setProperty('--spin','1.1s');bolt.style.opacity=0;say('');
+  if(sc()==='w')paint(0.62,1,false);else paint(0,0.08,false);
+  cur=angFor(TR(KT));draw();
+}
+function on(sel,fn){$(sel).addEventListener('click',fn);}
+on('#ejFmt',function(){if(!$('#ejEject').disabled)gReset();});
+on('#ejSc',function(){if(!$('#ejEject').disabled)gReset();});
+on('#ejReset',gReset);
+on('#ejEject',async function(){
+  gReset();var id=run,w=sc()==='w',f;
+  say('สั่ง Eject: ระบบเขียนข้อมูลค้างลงจานก่อน');await sl(700);if(id!==run)return;
+  if(w){for(f=0.62;f<1;f+=0.06){paint(Math.min(f,1),1,false);await sl(330);if(id!==run)return;}paint(1,1,false);}
+  else{paint(0.08,0.08,false);await sl(500);if(id!==run)return;paint(0,0,false);}
+  say('เขียนครบแล้ว หัวถอยเข้าที่จอด');await sl(300);if(id!==run)return;
+  await move(APARK,900);if(id!==run)return;
+  plat.style.setProperty('--spin','3s');say('จานค่อย ๆ หยุดหมุน');await sl(900);if(id!==run)return;
+  plat.classList.add('stop');say('ถอดได้ปลอดภัย ✓','#2b8a3e');
+});
+on('#ejPull',async function(){
+  gReset();var id=run,w=sc()==='w';
+  say('กำลังใช้งานอยู่...');await sl(900);if(id!==run)return;
+  bolt.style.opacity=1;say('ดึงสาย ไฟดับทันที ⚡','var(--warn)');
+  if(w)paint(0.62,1,true);else paint(0,0.08,true);
+  move(APARK,260);await sl(700);if(id!==run)return;
+  plat.style.setProperty('--spin','3s');say('ข้อมูลที่ค้างหาย หัวถูกดึงถอยเข้าที่จอดกะทันหัน','var(--warn)');await sl(1800);if(id!==run)return;
+  plat.classList.add('stop');
+});
+gReset();
+})();
+    </script>
+  </div>
+
+  <div class="card" style="margin-top:16px" id="m2Card">
+    <h3 style="font-size:18px;margin:0 0 6px">จำลอง M.2 SSD: เร็วแค่ไหน และคอขวดอยู่ตรงไหน</h3>
+    <p class="sub" style="font-size:14.5px;margin-bottom:0"><mark>M.2 คือรูปร่างและขั้วต่อ ไม่ใช่ความเร็ว</mark> แท่งหน้าตาเดียวกันมีทั้งแบบ SATA (ราว 550 MB/s) และ NVMe ที่ใช้ช่อง PCIe (เร็วกว่าหลายเท่า) ความเร็วจริงจึงถูกจำกัดด้วย 3 อย่าง คือ ชนิดของไดรฟ์ สายหรือพอร์ตที่ต่อ และความร้อนตอนเขียนนาน ลองเปลี่ยนดู</p>
+    <div class="m2chips">
+      <div><b>ขนาด</b> 2280 แปลว่ากว้าง 22 × ยาว 80 มม. เป็นขนาดที่พบบ่อยที่สุด</div>
+      <div><b>คีย์</b> NVMe มักเป็น M-key ส่วน M.2 SATA มักเป็น B+M ร่องในขั้วบอกชนิด</div>
+      <div><b>ซื้อก่อนเช็ก</b> ช่อง M.2 บางช่องรองรับเฉพาะ SATA หรือเฉพาะ NVMe ดูคู่มือเมนบอร์ดหรือกล่อง</div>
+    </div>
+    <div class="grid2">
+      <div><span class="l">ชนิด M.2</span><div class="seg" id="m2Type" role="group" aria-label="ชนิด M.2">
+        <button type="button" data-v="sata" aria-pressed="false">SATA</button>
+        <button type="button" data-v="g3" aria-pressed="false">NVMe Gen3</button>
+        <button type="button" data-v="g4" aria-pressed="true">NVMe Gen4</button>
+        <button type="button" data-v="g5" aria-pressed="false">NVMe Gen5</button></div></div>
+      <div><span class="l">ต่อกับอะไร</span><div class="seg" id="m2Link" role="group" aria-label="การเชื่อมต่อ">
+        <button type="button" data-v="int" aria-pressed="true">ในเครื่อง (ช่อง M.2)</button>
+        <button type="button" data-v="usb" aria-pressed="false">กล่อง USB 10 Gbps</button>
+        <button type="button" data-v="tb" aria-pressed="false">กล่อง Thunderbolt / USB4</button></div></div>
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <div><span class="l">ฝีตซิงก์ (ระบายความร้อน)</span><div class="seg" id="m2Heat" role="group" aria-label="ฝีตซิงก์">
+        <button type="button" data-v="1" aria-pressed="true">มี</button>
+        <button type="button" data-v="0" aria-pressed="false">ไม่มี</button></div></div>
+      <div><label class="l" for="m2Sz">ขนาดงานที่คัดลอก <b class="mono" id="m2SzV"></b></label><input type="range" id="m2Sz" min="0" max="100" step="1" value="60"></div>
+    </div>
+    <svg id="m2Svg" viewBox="0 0 680 230" role="img" aria-label="กราฟความเร็วตามเวลา เทียบ M.2 กับ HDD 3.5 นิ้ว"></svg>
+    <div class="readout" id="m2Out" aria-live="polite"></div>
+    <p class="note">ตัวเลขเป็นค่าสมมุติจากไดรฟ์ทั่วไป เพื่อเทียบสัดส่วน ไม่ใช่ผลวัดของรุ่นใด: ความเร็วสูงสุด SATA 550, Gen3 3,400, Gen4 6,800, Gen5 10,000 MB/s · กล่อง USB 10 Gbps จำกัดราว 1,000 MB/s กล่อง Thunderbolt/USB4 ราว 2,800 MB/s · แคชเขียนเร็วประมาณ 100 GB แล้วความเร็วตกลง (NVMe เหลือราว 30% ของสูงสุด, SATA ราว 70%) · ไม่มีฝีตซิงก์ ไดรฟ์ที่เกิน 2,000 MB/s เขียนต่อเนื่องเกิน 60 วินาที จะลดความเร็วเหลือครึ่งหนึ่ง · HDD 3.5 นิ้ว คงที่ 190 MB/s</p>
+    <script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)},NS="http://www.w3.org/2000/svg";
+var PEAK={sata:550,g3:3400,g4:6800,g5:10000},LINK={int:1e9,usb:1000,tb:2800},HDD=190,CACHE=100;
+var st={t:"g4",l:"int",h:1};
+function seg(id,key){var el=$(id);el.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;Array.prototype.forEach.call(el.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});st[key]=key==="h"?parseInt(b.dataset.v,10):b.dataset.v;draw();});}
+seg("#m2Type","t");seg("#m2Link","l");seg("#m2Heat","h");
+$("#m2Sz").addEventListener("input",draw);
+function gbOf(){var v=parseInt($("#m2Sz").value,10);return Math.round(10*Math.pow(100,v/100));}
+function fmt(s){if(s<90)return Math.round(s)+" วินาที";if(s<5400)return (s/60).toFixed(1)+" นาที";return (s/3600).toFixed(1)+" ชม.";}
+function sim(gb){
+  var cap=gb*1000,w=0,t=0,pts=[],spd,over=false,hot=false,link=false,drv=PEAK[st.t],f=st.t==="sata"?0.7:0.3;
+  var first=Math.min(drv,LINK[st.l]);if(LINK[st.l]<drv)link=true;
+  while(w<cap&&t<40000){
+    spd=Math.min(w/1000>=CACHE?drv*f:drv,LINK[st.l]);
+    if(w/1000>=CACHE)over=true;
+    if(!st.h&&spd>2000&&t>=60){spd*=0.5;hot=true;}
+    pts.push([t,spd]);w+=spd;t+=1;
+  }
+  pts.push([t,0]);
+  return {t:t,pts:pts,over:over,hot:hot,link:link,first:first};
+}
+function mk(tag,a,s){var e=document.createElementNS(NS,tag),k;for(k in a)e.setAttribute(k,a[k]);if(s)e.setAttribute("style",s);$("#m2Svg").appendChild(e);return e;}
+function tx(x,y,s,css,an){var e=mk("text",{x:x,y:y,"text-anchor":an||"start"},"font-size:12px;font-family:var(--f-body);"+(css||"fill:var(--muted)"));e.textContent=s;return e;}
+function draw(){
+  var gb=gbOf(),r=sim(gb),tH=gb*1000/HDD,tMax=r.t*1.25,yMax=Math.max(r.first,HDD)*1.1,svg=$("#m2Svg"),X0=54,X1=664,Y0=14,Y1=196,i;
+  $("#m2SzV").textContent=gb>=1000?"1 TB":gb+" GB";
+  svg.innerHTML="";
+  function X(t){return X0+(X1-X0)*t/tMax;}function Y(v){return Y1-(Y1-Y0)*v/yMax;}
+  mk("line",{x1:X0,y1:Y1,x2:X1,y2:Y1},"stroke:var(--line);stroke-width:1.5");mk("line",{x1:X0,y1:Y0,x2:X0,y2:Y1},"stroke:var(--line);stroke-width:1.5");
+  tx(X0-6,Y0+8,Math.round(yMax).toLocaleString(),null,"end");tx(X0-6,Y1,"0",null,"end");tx(X0,Y0-3,"MB/s");
+  tx(X0,Y1+18,"0");tx(X1,Y1+18,fmt(tMax),null,"end");tx((X0+X1)/2,Y1+18,"เวลา",null,"middle");
+  var step=Math.max(1,Math.floor(r.pts.length/160)),d="",p;
+  for(i=0;i<r.pts.length;i+=step){p=r.pts[i];d+=(d?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)+" ";}
+  p=r.pts[r.pts.length-1];d+="L"+X(p[0]).toFixed(1)+" "+Y(0)+" ";
+  mk("path",{d:d+"L"+X(0)+" "+Y(0)+" Z"},"fill:var(--c);opacity:.18");
+  mk("path",{d:d,fill:"none"},"stroke:var(--c);stroke-width:2.5");
+  mk("line",{x1:X(0),y1:Y(HDD),x2:X(Math.min(tH,tMax)),y2:Y(HDD)},"stroke:var(--hdd);stroke-width:2.5;stroke-dasharray:6 4");
+  tH<=tMax&&mk("line",{x1:X(tH),y1:Y(HDD),x2:X(tH),y2:Y1},"stroke:var(--hdd);stroke-width:1.5;stroke-dasharray:3 3");
+  tx(X1-4,Y(HDD)-6,"HDD 190 MB/s"+(tH>tMax?" (ใช้เวลา "+fmt(tH)+" ยาวเกินกราฟ →)":""),"fill:var(--ink);font-weight:600","end");
+  tx(X0+8,Y(r.first)+16,"M.2 เริ่ม "+Math.round(r.first).toLocaleString()+" MB/s","fill:var(--c);font-weight:600");
+  var tt={sata:"SATA",g3:"NVMe Gen3",g4:"NVMe Gen4",g5:"NVMe Gen5"}[st.t],notes="";
+  if(r.link)notes+="<br>คอขวดอยู่ที่<b>กล่องหรือพอร์ตที่ต่อ</b> ไม่ใช่ตัว SSD ซื้อแท่งแพงขึ้นก็ไม่ช่วยในกล่องแบบนี้";
+  if(r.over)notes+="<br>งานใหญ่กว่า "+CACHE+" GB <b>แคชเขียนเต็ม</b> ความเร็วตกลงในช่วงหลัง (บันไดในกราฟ)";
+  if(r.hot)notes+="<br><b>ไม่มีฝีตซิงก์</b> แท่งร้อนจนลดความเร็วหลัง 60 วินาที (thermal throttling)";
+  $("#m2Out").innerHTML="คัดลอก <b class=\"mono\">"+(gb>=1000?"1 TB":gb+" GB")+"</b>: M.2 ("+tt+") ใช้ <b class=\"mono\">"+fmt(r.t)+"</b> · HDD 3.5 นิ้ว ใช้ <b class=\"mono\">"+fmt(tH)+"</b> <b>(M.2 เร็วกว่า "+(tH/r.t).toFixed(1)+" เท่า)</b>"+notes;
+}
+draw();
+})();
+    </script>
   </div>
 
   <div class="card" style="margin-top:16px">
@@ -472,7 +1294,22 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:13.5px}
       <div><div class="dropbox"><div class="drive hh" id="dH">HDD</div></div><div class="dropmsg" id="mH"></div></div>
       <div><div class="dropbox"><div class="drive s" id="dS">SSD</div></div><div class="dropmsg" id="mS"></div></div>
     </div>
-    <div class="row"><button class="btn" id="dropBtn" type="button">ปล่อยตก</button><button class="btn ghost" id="liftBtn" type="button">หยิบขึ้นมาใหม่</button></div>
+  </div>
+
+  <div class="card" style="margin-top:16px" id="dropfmt">
+    <h3 style="font-size:18px">ตกหรือหลุดตอนเขียน ไฟล์หายแค่ไหน (เทียบตาม Format)</h3>
+    <p class="sub" style="font-size:14.5px">ไฟล์ 60 ชิ้นในไดรฟ์ เลือกชนิดไดรฟ์ Format และตอนที่เกิดเหตุ แล้วกดปล่อยตก ผลสุ่มใหม่ทุกครั้ง</p>
+    <div class="grid2">
+      <div><span class="l">ไดรฟ์</span><div class="seg" id="dxDrive" role="group" aria-label="ไดรฟ์"><button type="button" data-d="hdd" aria-pressed="true">HDD</button><button type="button" data-d="ssd" aria-pressed="false">SSD</button></div></div>
+      <div><span class="l">ตอนเกิดเหตุ</span><div class="seg" id="dxState" role="group" aria-label="สถานะ"><button type="button" data-s="w" aria-pressed="true">กำลังเขียนไฟล์</button><button type="button" data-s="i" aria-pressed="false">เปิดทิ้งไว้เฉย ๆ</button></div></div>
+    </div>
+    <div style="margin-top:12px"><span class="l">Format</span><div class="seg" id="dxFmt" role="group" aria-label="Format"></div></div>
+    <div class="row stkb"><button class="btn" id="dropBtn" type="button" style="background:var(--warn);color:#1b1b1b">ปล่อยตก</button><button class="btn ghost" id="liftBtn" type="button">หยิบขึ้นมาใหม่</button></div>
+    <div class="fgrid" id="dxGrid" aria-hidden="true"></div>
+    <div class="leg"><span>ปกติ</span><span class="l1">เสียหายทางกายภาพ (อ่านไม่ได้)</span><span class="l2">ระบบไฟล์พัง ไฟล์ยังอยู่แต่หาไม่เจอ ต้องกู้</span><span class="l3">เขียนไม่เสร็จ (ไฟล์ขาดท่อน)</span></div>
+    <div class="dropmsg" id="dxMsg" aria-live="polite"></div>
+    <div id="dxRisk"></div>
+    <p class="note">เป็นการจำลองเชิงแนวคิดจากพฤติกรรมของแต่ละระบบไฟล์ ตัวเลขความน่าจะเป็นเป็นสมมติฐานของผมเพื่อเปรียบเทียบ ไม่ใช่สถิติจากการทดสอบจริง สิ่งที่จริงคือ ระบบที่มี journal หรือ copy-on-write ฟื้นโครงสร้างหลังเหตุกะทันหันได้ดีกว่า FAT32 และ exFAT แต่<mark>ความเสียหายทางกายภาพของจานไม่ขึ้นกับ Format</mark></p>
   </div>
 
   <div class="card tbl" style="margin-top:16px">
@@ -493,9 +1330,93 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:13.5px}
   </div>
 </section>
 
-<!-- ============ 5 ============ -->
+<!-- ============ 6 (Format time + recovery) ============ -->
+<section class="chap" id="fmtrec">
+  <div class="eyebrow">บทที่ 6</div>
+  <h2>Format ใช้เวลาเท่าไหร่ และกู้ไฟล์ได้แค่ไหน</h2>
+  <p class="sub">Format ไม่ได้ใช้เวลาเท่ากันทุกแบบ <mark>Quick Format เสร็จในไม่กี่วินาที แต่ Full Format ต้องเขียนทั้งไดรฟ์</mark> ซึ่ง HDD ใช้เวลาเป็นชั่วโมง ส่วนเรื่องกู้ไฟล์ ความยากขึ้นกับว่าข้อมูลถูกเขียนทับหรือถูกลบจริงไปแล้วหรือยัง</p>
+
+  <div class="card" style="margin-top:16px">
+    <h3 style="font-size:18px;margin:0 0 6px">จำลองเวลา Format</h3>
+    <div class="grid2">
+      <div><span class="l">ความจุ</span><div class="seg" id="fmCap" role="group" aria-label="ความจุ">
+        <button type="button" data-v="1" aria-pressed="false">1 TB</button>
+        <button type="button" data-v="2" aria-pressed="true">2 TB</button>
+        <button type="button" data-v="4" aria-pressed="false">4 TB</button>
+        <button type="button" data-v="8" aria-pressed="false">8 TB</button></div></div>
+      <div><span class="l">แบบ Format</span><div class="seg" id="fmMode" role="group" aria-label="แบบ Format">
+        <button type="button" data-m="quick" aria-pressed="true">Quick</button>
+        <button type="button" data-m="full" aria-pressed="false">Full (เขียนศูนย์ทั้งไดรฟ์)</button>
+        <button type="button" data-m="secure" aria-pressed="false">ลบปลอดภัย (Secure erase)</button></div></div>
+    </div>
+    <div class="row"><button class="btn" id="fmGo" type="button">เริ่ม Format</button></div>
+    <div id="fmBars" aria-hidden="true"></div>
+    <div class="readout" id="fmOut" aria-live="polite">เลือกความจุกับแบบ Format แล้วกดเริ่ม ทั้งสามไดรฟ์จะวิ่งพร้อมกัน (ภาพเร่งเวลาให้ดูทัน เวลาจริงแสดงที่ท้ายแถว)</div>
+    <p class="note">เวลาเป็นค่าประมาณ ใช้ความเร็วเขียนเฉลี่ย HDD 3.5 นิ้ว ราว 190 MB/s, HDD 2.5 นิ้ว ราว 100 MB/s, SSD พกพา ราว 450 MB/s (SSD บางรุ่นตกต่ำกว่านี้เมื่อแคชเต็ม) ของจริงต่างกันตามรุ่น พอร์ต และระบบไฟล์ HDD เริ่มเขียนที่วงนอกซึ่งเร็วสุดแล้วช้าลงเมื่อเข้าวงใน แถบของ HDD จึงเริ่มเร็วแล้วค่อย ๆ ช้า Quick Format แทบไม่เขียนข้อมูลเลย แค่สร้างตารางระบบไฟล์ใหม่ จึงเสร็จเร็วไม่ว่าความจุเท่าไหร่ ส่วน Secure erase ของ SSD ใช้คำสั่งของตัวไดรฟ์เองจึงจบเร็ว แต่ HDD ทั่วไปไม่มีทางลัด ต้องเขียนทับทั้งไดรฟ์</p>
+  </div>
+
+  <details class="card fold" style="margin-top:16px" id="seCard"><summary>ลบแบบปลอดภัย (Secure erase) คืออะไร <span class="op-hint"></span></summary>
+    <p class="sub" style="font-size:14.5px;margin-bottom:6px"><mark>การลบปกติและ Quick Format แค่ลบ "สมุดจดไฟล์" ข้อมูลจริงยังอยู่</mark> Secure erase คือการทำให้ข้อมูลเดิมอ่านกลับไม่ได้จริง มาตรฐานของ NIST (SP 800-88) แบ่งเป็น 3 ระดับ</p>
+    <div class="se-lad">
+      <div class="se-st" style="--lv:var(--p6)"><b>1 · Clear</b><div class="bar"><i style="width:35%"></i></div><span>เขียนทับข้อมูลเดิมด้วยค่าใหม่ กันการกู้ด้วยโปรแกรมทั่วไป เหมาะกับ HDD</span></div>
+      <div class="se-st" style="--lv:var(--p1)"><b>2 · Purge</b><div class="bar"><i style="width:70%"></i></div><span>ใช้คำสั่งของตัวไดรฟ์เอง (ลบบล็อก / ลบคีย์เข้ารหัส) กันแม้ห้องแล็บ เหมาะกับ SSD</span></div>
+      <div class="se-st" style="--lv:var(--p2)"><b>3 · Destroy</b><div class="bar"><i style="width:100%"></i></div><span>ทำลายตัวไดรฟ์ทางกายภาพ ใช้เมื่อข้อมูลสำคัญมากหรือไดรฟ์เสียจนลบไม่ได้</span></div>
+    </div>
+    <div class="se-cols">
+      <div class="se-col"><h4 style="color:var(--hdd)">HDD: เขียนทับทั้งไดรฟ์ 1 รอบ</h4>
+        <div class="se-flow">
+          <div>ถอดไดรฟ์ที่จะลบ ต่อเข้าเครื่อง ตรวจให้แน่ใจว่าเลือกถูกตัว</div>
+          <div>เขียนศูนย์ทับทั้งไดรฟ์: Windows <code>Format แบบเต็ม</code> (ไม่ติ๊ก Quick) · Mac <code>diskutil zeroDisk</code> · Linux <code>dd if=/dev/zero</code></div>
+          <div>รอจนเสร็จ ใช้เวลาเท่ากับ Full Format ในตัวจำลองด้านบน (HDD 8 TB ราว 12 ชั่วโมง)</div>
+        </div>
+        <p class="note" style="margin-top:8px">HDD ยุคใหม่เขียนทับ 1 รอบก็พอ ไม่จำเป็นต้องหลายรอบ</p>
+      </div>
+      <div class="se-col"><h4 style="color:var(--c)">SSD: ใช้คำสั่งของตัวไดรฟ์</h4>
+        <div class="se-flow">
+          <div>ถ้าเปิดการเข้ารหัสทั้งไดรฟ์ไว้แต่แรก (BitLocker / FileVault / LUKS หรือ SSD ที่เข้ารหัสในตัว) การ<b>ลบคีย์</b> (crypto erase) ก็ทำให้ข้อมูลอ่านไม่ได้ ใช้เวลาไม่กี่วินาที</div>
+          <div>ถ้าไม่ได้เข้ารหัส ใช้เครื่องมือของผู้ผลิต หรือคำสั่ง ATA Secure Erase / Sanitize (SATA) · NVMe Format / Sanitize เช่น Linux <code>hdparm --security-erase</code> · <code>nvme format</code></div>
+          <div>ใช้เวลาไม่กี่วินาทีถึงไม่กี่นาที แล้วตรวจว่าไดรฟ์อ่านออกมาว่างเปล่า</div>
+        </div>
+        <p class="note" style="margin-top:8px">SSD ภายนอกที่ต่อผ่าน USB คำสั่งเหล่านี้มักผ่านตัวแปลงไม่ได้ ต้องถอดมาต่อตรงกับ SATA/NVMe</p>
+      </div>
+    </div>
+    <div class="se-warn"><mark>Full Format หรือเขียนศูนย์ทับบน SSD ไม่ถือเป็น Secure erase ที่เชื่อถือได้</mark> เพราะตัวควบคุมสลับตำแหน่งข้อมูลและกันพื้นที่สำรอง (over-provisioning) ไว้ จึงมีหน้าที่ไม่ถูกเขียนทับ และยังเปลืองรอบเขียนของเซลล์ด้วย</div>
+    <p class="note">วิธีที่มีให้ใช้ขึ้นกับรุ่นไดรฟ์ ระบบปฏิบัติการ และตัวแปลง USB ตรวจเอกสารของผู้ผลิตก่อนใช้ และสำรองข้อมูลที่ต้องการไว้ก่อนเสมอ คำสั่งเหล่านี้ลบข้อมูลถาวร</p>
+  </details>
+
+  <details class="card tbl fold" style="margin-top:16px"><summary>กู้ไฟล์ยากง่ายแค่ไหน (สรุป) <span class="op-hint"></span></summary>
+    <p class="note" style="margin:0 0 4px">จุดสี 1 ถึง 4 คือระดับความยาก <span class="rcv-dots rcv-1"><b></b><b></b><b></b><b></b></span>ง่าย <span class="rcv-dots rcv-2"><b></b><b></b><b></b><b></b></span>ปานกลาง <span class="rcv-dots rcv-3"><b></b><b></b><b></b><b></b></span>ยาก <span class="rcv-dots rcv-4"><b></b><b></b><b></b><b></b></span>แทบเป็นไปไม่ได้</p>
+    <table class="vtable" id="rcTable" style="min-width:600px">
+      <thead><tr><th>เหตุการณ์</th><th class="h">HDD</th><th class="s">SSD</th></tr></thead>
+      <tbody>
+        <tr><th>ลบไฟล์ธรรมดา (ล้างถังขยะแล้ว)</th><td><span class="rcv-dots rcv-1"><b></b><b></b><b></b><b></b></span><span class="rcv-lv">ง่ายถึงปานกลาง</span><div class="note" style="margin:4px 0 0">ข้อมูลจริงยังอยู่บนจาน แค่ระบบไฟล์ลืมตำแหน่ง กู้ได้ตราบที่ยังไม่มีไฟล์ใหม่มาเขียนทับ</div></td><td><span class="rcv-dots rcv-3"><b></b><b></b><b></b><b></b></span><span class="rcv-lv">ยาก</span><div class="note" style="margin:4px 0 0">ถ้าเปิด TRIM ไดรฟ์จะลบเซลล์จริงเบื้องหลังเร็วมาก ไฟล์มักหายถาวรภายในไม่นาน (ไดรฟ์ภายนอกบางตัวไม่ส่งคำสั่ง TRIM ผ่าน USB จึงยังพอมีโอกาส)</div></td></tr>
+        <tr><th>Quick Format</th><td><span class="rcv-dots rcv-2"><b></b><b></b><b></b><b></b></span><span class="rcv-lv">ปานกลาง</span><div class="note" style="margin:4px 0 0">ล้างแค่ตารางระบบไฟล์ ข้อมูลยังอยู่เกือบหมด ใช้โปรแกรมสแกนหาไฟล์ตามลายเซ็นได้ แต่ชื่อไฟล์และโฟลเดอร์อาจหาย</div></td><td><span class="rcv-dots rcv-3"><b></b><b></b><b></b><b></b></span><span class="rcv-lv">ยากถึงยากมาก</span><div class="note" style="margin:4px 0 0">ขึ้นกับระบบและชนิดไดรฟ์ ถ้ามีการส่ง TRIM ล้างทั้งไดรฟ์ ข้อมูลจะหายถาวรภายในไม่นาน (ไดรฟ์ภายนอกบางตัวไม่ส่งต่อคำสั่งนี้)</div></td></tr>
+        <tr><th>Full Format / เขียนศูนย์ทับทั้งไดรฟ์</th><td><span class="rcv-dots rcv-4"><b></b><b></b><b></b><b></b></span><span class="rcv-lv">แทบเป็นไปไม่ได้</span><div class="note" style="margin:4px 0 0">เขียนทับด้วยข้อมูลใหม่หมดแล้ว งานกู้ปกติทำไม่ได้</div></td><td><span class="rcv-dots rcv-4"><b></b><b></b><b></b><b></b></span><span class="rcv-lv">เป็นไปไม่ได้</span><div class="note" style="margin:4px 0 0">เซลล์ถูกลบและเขียนทับแล้ว</div></td></tr>
+        <tr><th>ตารางพาร์ทิชันเสีย / ไดรฟ์ขึ้น RAW</th><td><span class="rcv-dots rcv-1"><b></b><b></b><b></b><b></b></span><span class="rcv-lv">ง่าย</span><div class="note" style="margin:4px 0 0">ข้อมูลยังอยู่ครบ ซ่อมตารางหรือกู้พาร์ทิชันก็กลับมา</div></td><td><span class="rcv-dots rcv-2"><b></b><b></b><b></b><b></b></span><span class="rcv-lv">ง่ายถึงปานกลาง</span><div class="note" style="margin:4px 0 0">ทำได้เหมือน HDD ตราบที่ชิปและตัวควบคุมยังปกติ</div></td></tr>
+        <tr><th>ถอดสายตอนกำลังเขียน</th><td><span class="rcv-dots rcv-1"><b></b><b></b><b></b><b></b></span><span class="rcv-lv">ง่ายถึงปานกลาง</span><div class="note" style="margin:4px 0 0">ส่วนใหญ่ซ่อมระบบไฟล์ได้ (ระบบมี journal กู้ง่ายกว่า FAT32 / exFAT) ไฟล์ที่กำลังเขียนอยู่อาจเสีย</div></td><td><span class="rcv-dots rcv-2"><b></b><b></b><b></b><b></b></span><span class="rcv-lv">ปานกลาง</span><div class="note" style="margin:4px 0 0">คล้ายกัน แต่ไฟฟ้าดับตอนเขียนอาจทำให้ตารางภายในของ SSD เสียเพิ่ม</div></td></tr>
+        <tr><th>ตกหรือกระแทก มีเสียงกึก ๆ หรือไม่หมุน</th><td><span class="rcv-dots rcv-3"><b></b><b></b><b></b><b></b></span><span class="rcv-lv">ยาก</span><div class="note" style="margin:4px 0 0">หัวอ่านหรือจานเสียหาย ต้องส่งห้องแล็บเปิดไดรฟ์ในห้องสะอาด ค่าใช้จ่ายสูง หยุดเปิดเครื่องซ้ำทันที</div></td><td><span class="rcv-dots rcv-1"><b></b><b></b><b></b><b></b></span><span class="rcv-lv">ไม่ใช่ปัญหานี้</span><div class="note" style="margin:4px 0 0">ไม่มีชิ้นส่วนเคลื่อนไหว ทนกว่ามาก (ตัวบอร์ดหรือขั้วต่อหักยังเสียได้)</div></td></tr>
+        <tr><th>ไดรฟ์ไม่ถูกตรวจพบ / ตัวควบคุมเสีย</th><td><span class="rcv-dots rcv-3"><b></b><b></b><b></b><b></b></span><span class="rcv-lv">ยาก</span><div class="note" style="margin:4px 0 0">ถ้าเป็นแผงวงจรบางครั้งเปลี่ยนแผงแล้วอ่านได้ ถ้าเป็นหัวอ่านกลับไปเคสตกด้านบน</div></td><td><span class="rcv-dots rcv-4"><b></b><b></b><b></b><b></b></span><span class="rcv-lv">ยากมาก</span><div class="note" style="margin:4px 0 0">ข้อมูลถูกสลับตำแหน่งและมักเข้ารหัสโดยตัวควบคุม ต้องถอดชิปไปอ่านเฉพาะทาง ผลไม่แน่นอน</div></td></tr>
+        <tr><th>เข้ารหัสไว้ (BitLocker / FileVault) แล้วหายรหัส</th><td><span class="rcv-dots rcv-4"><b></b><b></b><b></b><b></b></span><span class="rcv-lv">แทบเป็นไปไม่ได้</span><div class="note" style="margin:4px 0 0">ไม่มีรหัสหรือคีย์กู้คืนก็เปิดไม่ได้ ต่อให้ไดรฟ์ปกติ</div></td><td><span class="rcv-dots rcv-4"><b></b><b></b><b></b><b></b></span><span class="rcv-lv">แทบเป็นไปไม่ได้</span><div class="note" style="margin:4px 0 0">เหมือนกัน เก็บคีย์กู้คืนไว้คนละที่กับไดรฟ์</div></td></tr>
+      </tbody>
+    </table>
+    <p class="note">ระดับความยากเป็นการประเมินทั่วไป ไม่รับประกันผล ผลจริงขึ้นกับสภาพไดรฟ์ ระบบไฟล์ และสิ่งที่ทำหลังข้อมูลหาย <mark>สรุปคือ HDD ที่แค่ลบหรือ Quick Format ยังมีโอกาสกู้ได้ดีกว่า SSD ส่วน SSD ไม่มีกลไกเสีย แต่ถ้าถูกลบหรือเสียที่ตัวควบคุมแล้วกู้ยากกว่ามาก</mark></p>
+  </details>
+
+  <details class="card fold" style="margin-top:16px"><summary>ไฟล์หายแล้ว ทำอะไรก่อน <span class="op-hint"></span></summary>
+    <ol class="rcv-steps">
+      <li><b>หยุดใช้ไดรฟ์ทันที</b> ทุกการเขียนใหม่คือโอกาสที่ไฟล์เก่าจะถูกทับ ถอดออกอย่างปลอดภัยแล้วอย่า Format ซ้ำ</li>
+      <li><b>มีเสียงกึก ๆ หรือไม่หมุน ให้หยุดเลย</b> เปิดซ้ำทำให้จานเป็นรอยมากขึ้น ส่งห้องแล็บ ไม่ควรเปิดไดรฟ์เอง</li>
+      <li><b>อ่านไดรฟ์ที่มีปัญหาเป็นแบบอ่านอย่างเดียว</b> ถ้าทำได้ให้ทำสำเนาทั้งไดรฟ์ (clone) ไปไว้ที่อื่นก่อน แล้วกู้จากสำเนา</li>
+      <li><b>เก็บไฟล์ที่กู้ได้ไว้ที่ไดรฟ์คนละตัว</b> อย่ากู้กลับไปลงไดรฟ์เดิม เพราะจะเขียนทับไฟล์ที่ยังกู้ไม่ได้</li>
+      <li><b>ใช้โปรแกรมกู้ไฟล์</b> มีทั้งแบบฟรีและเสียเงิน เริ่มจากกู้พาร์ทิชันหรือซ่อมระบบไฟล์ก่อน ถ้าไม่ได้ค่อยสแกนหาไฟล์ตามลายเซ็น ซึ่งชื่อไฟล์อาจไม่กลับมา</li>
+    </ol>
+    <p class="note">กันไว้ก่อนดีกว่ากู้ เก็บสำเนาไว้ที่ไดรฟ์อีกตัวเสมอ (กฎ 3-2-1: สามชุด สองสื่อ หนึ่งชุดอยู่นอกสถานที่)</p>
+  </details>
+</section>
+
+<!-- ============ 7 ============ -->
 <section class="chap" id="pick">
-  <div class="eyebrow">บทที่ 5</div>
+  <div class="eyebrow">บทที่ 7</div>
   <h2>ตอบสี่ข้อ ให้มันเลือกให้</h2>
   <p class="sub">เลื่อนและกดได้เลย คะแนนอัปเดตทันที เป็นคำแนะนำคร่าว ๆ สำหรับตัดสินใจเบื้องต้น</p>
 
@@ -529,7 +1450,7 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:13.5px}
 
   <div class="rule">
     <h3 style="font-size:17px;margin-bottom:4px">สูตรที่คนทำงานวิดีโอใช้กันบ่อย</h3>
-    <p style="font-size:15px">ใช้ SSD เป็นพื้นที่ทำงานสดและแคช เก็บงานเสร็จแล้วลง HDD ความจุใหญ่ แล้วมีสำเนาอีกชุดหนึ่งที่ไดรฟ์อีกตัว ไดรฟ์ทุกชนิดเสียได้ ไฟล์ที่มีอยู่ที่เดียวยังไม่ถือว่าสำรอง</p>
+    <p style="font-size:15px"><mark>ใช้ SSD เป็นพื้นที่ทำงานสดและแคช เก็บงานเสร็จแล้วลง HDD ความจุใหญ่</mark> แล้วมีสำเนาอีกชุดหนึ่งที่ไดรฟ์อีกตัว ไดรฟ์ทุกชนิดเสียได้ <mark>ไฟล์ที่มีอยู่ที่เดียวยังไม่ถือว่าสำรอง</mark></p>
   </div>
 </section>
 
@@ -554,57 +1475,235 @@ function seg(id,cb){
 }
 var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------- 1. anatomy ---------- */
-var C={x:170,y:150},P={x:360,y:270},L=200;
-var aMin=Math.atan2(120,190),aMax=aMin+Math.PI/6;
-var tg=$("#tracks");
-for(var r=30;r<=116;r+=12){var c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("cx",C.x);c.setAttribute("cy",C.y);c.setAttribute("r",r);c.setAttribute("class","trackline");tg.appendChild(c);}
+/* ---------- 1. anatomy: two simultaneous drives ---------- */
+var C={x:170,y:150},P={x:360,y:270},L=200,NS="http://www.w3.org/2000/svg",wMode="s1",dstate="empty",rpm=7200;
+var aMin=Math.atan2(120,190),aMax=aMin+Math.PI/6,NT=12;
+var BANDS=[{s:1,e:4},{s:5,e:8},{s:9,e:11}];
 function headPos(a){return {x:P.x-L*Math.cos(a),y:P.y-L*Math.sin(a)};}
 function radius(a){var h=headPos(a);return Math.hypot(h.x-C.x,h.y-C.y);}
-var cur=aMin+0.3,tgt=cur,busy=false;
+function sleep(ms){return new Promise(function(r){setTimeout(r,reduce?5:ms);});}
+function setRpm(v){
+  rpm=v;$$(".platg").forEach(function(p){
+    if(v===0){p.classList.add("stop");}
+    else{p.classList.remove("stop");p.style.setProperty("--spin",(v===7200?1.1:1.5)+"s");}
+  });
+}
+function Disk(sfx,type0){
+  var d={last:null},tg=$("#tracks"+sfx),cur=aMin+0.3,tgt=cur,busy=false,wBusy=false,FILES=[],curF=-1,dtype=type0,USED=[false,false,false];
+
 function draw(){
   var h=headPos(cur);
-  $("#arm").setAttribute("x2",h.x);$("#arm").setAttribute("y2",h.y);
-  $("#head").setAttribute("cx",h.x);$("#head").setAttribute("cy",h.y);
+  $("#arm"+sfx).setAttribute("x2",h.x);$("#arm"+sfx).setAttribute("y2",h.y);
+  $("#head"+sfx).setAttribute("cx",h.x);$("#head"+sfx).setAttribute("cy",h.y);
 }
 draw();
-var rpm=7200;
-function setRpm(v){
-  rpm=v;var p=$("#plat");
-  if(v===0){p.classList.add("stop");}
-  else{p.classList.remove("stop");p.style.setProperty("--spin",(v===7200?1.1:1.5)+"s");}
-}
-setRpm(7200);
-seg("#rpmSeg",function(b){setRpm(parseInt(b.dataset.rpm,10));});
 function step(){
   var d=tgt-cur;
   if(Math.abs(d)<0.002){cur=tgt;draw();busy=false;return;}
   cur+=d*0.14;draw();requestAnimationFrame(step);
 }
-$("#seekBtn").addEventListener("click",function(){
-  var out=$("#seekOut");
-  if(rpm===0){out.innerHTML="<b>มอเตอร์หยุดอยู่</b> หัวอ่านอ่านไม่ได้จนกว่าจานจะหมุนขึ้นความเร็ว (spin-up) ซึ่งใช้เวลาหลายวินาที เป็นเหตุที่ไดรฟ์ที่หลับอยู่ตอบสนองช้าในครั้งแรก";return;}
-  var n;do{n=aMin+Math.random()*(aMax-aMin);}while(Math.abs(n-cur)<0.12);
-  var frac=Math.abs(n-cur)/(aMax-aMin);
-  tgt=n;
-  var trk=$("#trk");trk.setAttribute("r",radius(n).toFixed(1));trk.classList.add("show");
-  var seek=1+11*frac,rot=30000/rpm,tot=seek+rot;
-  out.innerHTML="เลื่อนหัวอ่าน <b class=\"mono\">"+seek.toFixed(1)+" ms</b> + รอเซกเตอร์หมุนมา <b class=\"mono\">"+rot.toFixed(1)+" ms</b><div class=\"big\">"+tot.toFixed(1)+" ms</div>SSD ทำเรื่องเดียวกันใช้ราว 0.1 ms";
-  if(reduce){cur=tgt;draw();}else if(!busy){busy=true;requestAnimationFrame(step);}
-  setTimeout(function(){trk.classList.remove("show")},1800);
-});
-var PT={
-  platter:"<strong>จานแม่เหล็ก</strong> ข้อมูลคือการเรียงขั้วแม่เหล็กเล็ก ๆ บนผิวจาน แบ่งเป็นวงกลมซ้อนกันเรียกว่าแทร็ก และแบ่งเป็นช่วงสั้น ๆ เรียกว่าเซกเตอร์ แถบสีส้มในภาพคือเซกเตอร์ที่ต้องรอให้หมุนมาใต้หัวอ่าน",
-  motor:"<strong>มอเตอร์</strong> หมุนจานด้วย 5,400 หรือ 7,200 รอบต่อนาทีตลอดเวลาที่ใช้งาน กินไฟและเกิดความร้อนกับเสียง ไดรฟ์ 2.5 นิ้วมอเตอร์เล็ก จึงรับไฟจาก USB ได้ ส่วน 3.5 นิ้วต้องใช้อะแดปเตอร์",
-  arm:"<strong>แขน (actuator)</strong> หมุนรอบจุดหมุนเพื่อพาหัวอ่านกวาดข้ามแทร็ก ยิ่งแทร็กปลายทางอยู่ไกลจากตำแหน่งเดิมก็ยิ่งเสียเวลา",
-  head:"<strong>หัวอ่าน/เขียน</strong> ลอยเหนือผิวจานด้วยกระแสลมจากการหมุน ห่างเพียงไม่กี่นาโนเมตร และไม่แตะผิวจาน ถ้าไดรฟ์โดนกระแทกตอนทำงาน หัวอาจขูดผิวจานจนข้อมูลเสียหาย"
+/* ---- realistic platter: CMR vs SMR ---- */
+function TR(k){var r=108-k*6.73;if(dtype==="smr"){if(k>=5)r-=3;if(k>=9)r-=3;}return r;}
+function mkc(r,css,dash){var c=document.createElementNS(NS,"circle");c.setAttribute("cx",C.x);c.setAttribute("cy",C.y);c.setAttribute("r",r.toFixed(1));c.setAttribute("style",css);if(dash)c.setAttribute("stroke-dasharray",dash);tg.appendChild(c);}
+function drawPlatter(){
+  tg.innerHTML="";
+  for(var k=0;k<NT;k++){
+    if(dtype==="smr"){
+      if(k===0)mkc(TR(k),"fill:none;stroke:var(--c);stroke-width:4;opacity:.8","4 3");
+      else mkc(TR(k),"fill:none;stroke:var(--soft);stroke-width:9;filter:drop-shadow(0 0 1px rgba(0,0,0,.55))");
+    }else mkc(TR(k),"fill:none;stroke:var(--line);stroke-width:3.5");
+  }
+  if(dtype==="smr"){mkc((TR(4)+TR(5))/2,"fill:none;stroke:var(--hdd);stroke-width:1;opacity:.7","2 2");mkc((TR(8)+TR(9))/2,"fill:none;stroke:var(--hdd);stroke-width:1;opacity:.7","2 2");}
+}
+function angleFor(r){
+  var lo=aMin,hi=aMax,i,m;
+  for(i=0;i<30;i++){m=(lo+hi)/2;if(radius(m)<r)lo=m;else hi=m;}
+  return (lo+hi)/2;
+}
+function moveTo(n,ms){tgt=n;if(reduce){cur=n;draw();}else if(!busy){busy=true;requestAnimationFrame(step);}return sleep(ms||650);}
+function seekMs(a){return Math.abs(a-cur)<0.002?0:1+11*Math.abs(a-cur)/(aMax-aMin);}
+function arc(k,t0,len,ghost){
+  var r=TR(k),a0=t0*Math.PI/180,a1=(t0+len)*Math.PI/180,p=document.createElementNS(NS,"path");
+  p.setAttribute("d","M"+(C.x+r*Math.cos(a0)).toFixed(1)+" "+(C.y+r*Math.sin(a0)).toFixed(1)+" A"+r.toFixed(1)+" "+r.toFixed(1)+" 0 "+(len>180?1:0)+" 1 "+(C.x+r*Math.cos(a1)).toFixed(1)+" "+(C.y+r*Math.sin(a1)).toFixed(1));
+  p.setAttribute("fill","none");
+  p.style.stroke=ghost?"var(--muted)":"var(--b)";p.setAttribute("stroke-width",dtype==="smr"?"9":(ghost?"6.4":"5"));
+  if(ghost)p.style.opacity=".85";
+  p.setAttribute("data-f",ghost?"g":String(curF));p.setAttribute("data-k",String(k));
+  $("#written"+sfx).appendChild(p);
+}
+function ring(n){var t=$("#trk"+sfx);t.setAttribute("r",radius(n).toFixed(1));t.classList.add("show");setTimeout(function(){t.classList.remove("show")},1500);}
+function paint(sel,color){var ps=$("#written"+sfx).querySelectorAll("path");for(var i=0;i<ps.length;i++)if(sel(ps[i]))ps[i].style.stroke=color;}
+function resetDisk(msg){$("#written"+sfx).innerHTML="";FILES.length=0;USED=[false,false,false];if(msg)$("#seekOut"+sfx).innerHTML=msg;}
+d.setType=function(t){
+  if(wBusy)return;dtype=t;drawPlatter();seedState(t==="smr"?"<b>SMR:</b> แทร็กซ้อนทับกันเป็นแถบ (3 แถบ คั่นด้วยเส้นประ) วงนอกสุดเส้นประสีเขียวคือโซนแคชแบบ CMR ที่ไดรฟ์ใช้รับไฟล์เล็กก่อน ลองกด \"สั่งเขียนไฟล์\" แล้ว \"แก้ไฟล์ที่เขียน\"":"<b>CMR:</b> แต่ละแทร็กแยกกัน มีช่องกันชนระหว่างแทร็ก เขียนหรือแก้แทร็กไหนก็ได้โดยไม่กระทบแทร็กข้าง ๆ ลองกด \"สั่งเขียนไฟล์\" แล้ว \"แก้ไฟล์ที่เขียน\"");
 };
-seg("#parts",function(b){
-  var p=b.dataset.p,svg=$("#hddsvg");
-  svg.classList.add("dim");
-  $$("[data-part]",svg).forEach(function(g){g.classList.toggle("on",g.dataset.part===p)});
-  $("#partText").innerHTML=PT[p];
-});
+function pickTrack(lo,hi){return lo+Math.floor(Math.random()*(hi-lo+1));}
+function pickBand(){for(var i=0;i<3;i++)if(!USED[i]){USED[i]=true;return BANDS[i];}return dstate==="empty"?BANDS[Math.floor(Math.random()*3)]:null;}
+function seedState(msg){
+  resetDisk();var k,t,p;
+  if(dstate==="full"){
+    for(k=1;k<=8;k++)arc(k,0,359,true);
+    if(dtype==="smr"){USED[0]=true;USED[1]=true;}
+  }else if(dstate==="frag"){
+    var hi=dtype==="smr"?8:11;
+    for(k=1;k<=hi;k++){t=Math.random()*60;for(p=0;p<4;p++){var len=20+Math.random()*50;arc(k,t,len,true);t+=len+25+Math.random()*50;}}
+    if(dtype==="smr"){USED[0]=true;USED[1]=true;}
+  }
+  var base={empty:"ไดรฟ์ว่างโล่ง เขียนที่ไหนก็ได้",full:"<b>ใกล้เต็ม:</b> วงนอกสุดเต็มหมดแล้ว (สีเทา) เหลือที่ว่างแค่วงในที่แทร็กสั้นกว่า เขียนได้ช้าลงตามสัดส่วนความยาวแทร็ก"+(dtype==="smr"?" และแถบ SMR สองแถบเต็มแล้ว เหลือแถบเดียว":""),frag:"<b>ลบไฟล์มาเยอะ:</b> ข้อมูลเดิม (สีเทา) กระจายเป็นท่อนสั้น ๆ มีรูว่างคั่นทั่วจาน"+(dtype==="smr"?" ใน SMR รูที่ลบแล้วในแถบใช้เขียนทับตรง ๆ ไม่ได้ ต้องเรียงแถบใหม่ทั้งแถบ":"")}[dstate];
+  $("#seekOut"+sfx).innerHTML=msg||base+" ลองกด \"สั่งเขียนไฟล์\"";
+}
+function avgFac(ks){var r=0,i;for(i=0;i<ks.length;i++)r+=TR(ks[i]);return TR(1)/(r/ks.length);}
+d.clear=function(){if(wBusy)return;seedState("ล้างที่เขียนแล้ว (ข้อมูลเดิมสีเทายังอยู่ตามสภาพไดรฟ์ที่เลือก)");};
+d.write=async function(){
+  d.last=null;var out=$("#seekOut"+sfx);
+  if(rpm===0){out.innerHTML="<b>มอเตอร์หยุดอยู่</b> เขียนไม่ได้จนกว่าจานจะหมุนขึ้นความเร็ว";return;}
+  if(wBusy)return;wBusy=true;
+  var rev=60000/rpm,smr=dtype==="smr";
+  out.textContent="กำลังเขียน...";
+  try{
+    if(wMode==="s1"||wMode==="sc"){
+      var n=wMode==="s1"?1:5,tot=0,i,k,a,sk,cache=smr;
+      for(i=0;i<n;i++){
+        k=smr?0:(dstate==="full"?pickTrack(9,NT-1):pickTrack(1,NT-1));a=angleFor(TR(k));sk=seekMs(a);
+        ring(a);await moveTo(a,wMode==="s1"?650:520);
+        curF=FILES.push({a:a,k:k,tr:1,big:false,cache:smr})-1;
+        arc(k,Math.random()*340,14);tot+=sk+rev/2+0.1;
+        if(n>1)out.textContent="กำลังเขียนชิ้นที่ "+(i+1)+" จาก "+n+"...";
+      }
+      d.last=tot;var note=smr?"ไดรฟ์ SMR รับไฟล์เล็กเข้าโซนแคชแบบ CMR (วงนอกสุด) ก่อน เขียนได้ตรงตำแหน่งโดยไม่ต้องซ้อนทับ แล้วค่อยย้ายลงแถบทีหลังตอนว่าง"+(dstate==="empty"?"":" แต่แถบเกือบเต็มหรือมีรูตายอยู่ การย้ายลงแถบทีหลังจึงยากและแคชจะเต็มเร็ว ถ้าเขียนไฟล์เล็กต่อเนื่องต่อไปจะเริ่มช้า"):"CMR เขียนลงแทร็กไหนก็ได้ตรงที่ว่าง"+(dstate==="full"?" (ตอนนี้ที่ว่างเหลือแต่วงในที่ห่างออกไป เลื่อนหัวไกลขึ้น)":dstate==="frag"?" รูว่างที่เกิดจากการลบพอดีให้ไฟล์เล็กแทรกได้":"");
+      out.innerHTML=(n===1?"เขียนไฟล์เล็ก 1 ชิ้น":"เขียนไฟล์เล็กกระจาย 5 ชิ้น")+": เวลารวม<div class=\"big\" style=\"color:var(--b)\">"+tot.toFixed(1)+" ms</div>"+note+(n>1&&!smr?" แต่ต้องเลื่อนหัวไปคนละแทร็กทุกชิ้น":(n>1?" หัวเลื่อนแทบไม่ต้อง เพราะอยู่แทร็กเดียวกัน แต่รอจานหมุนทุกชิ้น":""));
+    }else{
+      var tracks=3,per=26,band=null,k0,ks=[],frag=false,penalty=0,pnote="";
+      if(smr){band=pickBand();if(band)k0=band.s;}
+      else if(dstate==="full")k0=9;
+      else if(dstate==="frag"){frag=true;var pool=[1,2,3,4,5,6,7,8,9,10,11],pk=[];
+        while(pk.length<3){var cand=pool.splice(Math.floor(Math.random()*pool.length),1)[0];if(pk.every(function(x){return Math.abs(x-cand)>1;}))pk.push(cand);}
+        pk.sort(function(x,y){return x-y;});ks=pk;k0=pk[0];}
+      else{var nb=FILES.filter(function(x){return x.big;}).length;k0=Math.min(1+nb*3,NT-tracks);}
+      var nofree=smr&&!band;
+      if(nofree){band=BANDS[1];k0=band.s;}
+      if(!frag)for(var z=0;z<tracks;z++)ks.push(Math.min(k0+z,NT-1));
+      var fac=avgFac(ks),a2=angleFor(TR(ks[0])),sk2=seekMs(a2),tot2=0,i2;
+      ring(a2);await moveTo(a2);
+      curF=FILES.push({a:a2,k:ks[0],tr:tracks,big:true,band:band,cache:false,frag:frag?ks.slice():null,fac:fac})-1;
+      if(smr&&!nofree)for(var g=k0+tracks;g<=band.e;g++)arc(g,0,359,true);
+      var t0=Math.random()*340;
+      for(var q=0;q<tracks;q++){
+        var kk=ks[q];
+        if(frag&&q>0){var an2=angleFor(TR(kk));var skf=seekMs(an2);tot2+=skf+rev/2;out.textContent="กำลังเขียน ... หัวต้องเลื่อนไปท่อนถัดไป (+"+skf.toFixed(1)+" ms)";await moveTo(an2,520);}
+        for(var j=0;j<per;j++){arc(kk,t0+j*(360/per),360/per-1.5);await sleep(26);}
+        if(!frag&&q<tracks-1){var an=angleFor(TR(ks[q+1]));await moveTo(an,200);}
+      }
+      if(nofree){
+        for(var g2=band.s;g2<=band.e;g2++){await moveTo(angleFor(TR(g2)),240);paint(function(p){return p.getAttribute("data-k")===String(g2);},"var(--a)");out.textContent="ไม่มีแถบว่าง ไดรฟ์ต้องอ่านและเขียนแถบเก่าซ้ำ ... แทร็ก "+g2;await sleep(220);}
+        penalty=2*(band.e-band.s+1)*rev;pnote=" ไม่มีแถบ SMR ว่างเหลือ ไดรฟ์ต้องอ่านแล้วเขียนแถบเก่าทั้งแถบ (สีส้ม) เพื่อเรียงที่ใหม่ จึงช้าลงมาก";
+      }
+      tot2+=sk2+tracks*rev*fac+(frag?0:(tracks-1)*1)+penalty;
+      d.last=tot2;var pct=Math.round(100/fac);
+      var detail=frag?"CMR เขียนไฟล์นี้แตกเป็น 3 ท่อนคนละแทร็ก หัวต้องเลื่อนและรอจานหมุนใหม่ทุกท่อน เพราะที่ว่างที่เหลือเป็นรูเล็ก ๆ จากไฟล์ที่ลบ (ภาพ: ท่อนสีน้ำเงินห่างกัน)":smr?(nofree?pnote:"SMR เขียนไปข้างหน้าตามลำดับในแถบ ซ้อนทับแทร็กก่อนหน้าเหมือนกระเบื้อง (ภาพ: แถบกว้างทับกัน) แทร็กสีเทาที่เหลือในแถบคือข้อมูลเดิมท้ายแถบ"):"CMR เขียนสามแทร็กแยกกัน มีช่องกันชนคั่น (ภาพ: เส้นบางแยกจากกัน)";
+      var sp=fac>1.05?" ที่ตำแหน่งนี้แทร็กสั้นกว่าวงนอก ความเร็วต่อเนื่องเหลือราว <b class=\"mono\">"+pct+"%</b> ของวงนอกสุด":"";
+      out.innerHTML="เขียนไฟล์ใหญ่ "+(tracks*per)+" เซกเตอร์"+(frag?" (แตกเป็น 3 ท่อน)":"")+"<div class=\"big\" style=\"color:var(--b)\">"+tot2.toFixed(1)+" ms</div>"+detail+sp+(dstate==="empty"?"":" (เทียบกับไดรฟ์ว่างโล่งที่ราว "+(sk2+tracks*rev+(tracks-1)).toFixed(0)+" ms)");
+    }
+  }finally{wBusy=false;}
+};
+d.edit=async function(){
+  d.last=null;var out=$("#seekOut"+sfx);
+  if(rpm===0){out.innerHTML="<b>มอเตอร์หยุดอยู่</b> แก้ไฟล์ไม่ได้จนกว่าจานจะหมุนขึ้นความเร็ว";return;}
+  if(!FILES.length){out.innerHTML="ยังไม่มีไฟล์บนจาน กด <b>สั่งเขียนไฟล์</b> ก่อน แล้วค่อยกด <b>แก้ไฟล์ที่เขียน</b> ระบบจะแก้ข้อมูลช่วงแรกของไฟล์ล่าสุด";return;}
+  if(wBusy)return;wBusy=true;
+  var f=FILES[FILES.length-1],fi=FILES.length-1,rev=60000/rpm,smr=dtype==="smr",sk=seekMs(f.a),rot=rev/2;
+  try{
+    out.textContent="กำลังแก้ไฟล์ล่าสุด...";
+    ring(f.a);await moveTo(f.a,600);
+    paint(function(p){return p.getAttribute("data-f")===String(fi)&&p.getAttribute("data-k")===String(f.k);},"var(--c)");
+    await sleep(500);
+    var n=1,t,msg;
+    if(smr&&f.big){
+      n=f.band.e-f.k+1;
+      for(var g=f.k+1;g<=f.band.e;g++){
+        await moveTo(angleFor(TR(g)),260);
+        paint(function(p){return p.getAttribute("data-k")===String(g);},"var(--a)");
+        out.innerHTML="SMR กำลังเขียนแทร็กที่ซ้อนอยู่ข้างหลังซ้ำ ... แทร็ก "+(g-f.k+1)+" จาก "+n;
+        await sleep(300);
+      }
+      t=sk+rot+n*rev+(n-1);
+      msg="<b>SMR:</b> แก้แค่ข้อมูลช่วงแรก แต่แทร็กที่ซ้อนอยู่ข้างหลังถูกทับไปด้วย ต้องเขียนข้อมูลเดิมกลับทุกแทร็กจนท้ายแถบ รวม <b class=\"mono\">"+n+" แทร็ก</b> (สีส้ม) แถบยาวขึ้นยิ่งช้า";
+    }else{
+      t=sk+rot+(f.big?rev:0.1);
+      msg=smr?"<b>SMR:</b> ไฟล์เล็กอยู่ในโซนแคชแบบ CMR จึงแก้ได้ตรงตำแหน่งเหมือน CMR ไม่ต้องเขียนแทร็กอื่นซ้ำ ปัญหาเกิดกับข้อมูลที่ย้ายลงแถบซ้อนทับแล้ว ลองเลือก \"ไฟล์ใหญ่ต่อเนื่อง\" กดเขียน แล้วกดแก้ไฟล์ดู":"<b>CMR:</b> เขียนใหม่เฉพาะ"+(f.big?"แทร็กนั้นแทร็กเดียว":"ตำแหน่งนั้น")+" (สีเขียวฟ้า) แทร็กข้างเคียงมีช่องกันชน ไม่โดนทับ";
+    }
+    d.last=t;out.innerHTML="แก้ข้อมูลช่วงแรกของไฟล์ล่าสุด: เลื่อนหัว <b class=\"mono\">"+sk.toFixed(1)+"</b> + รอหมุน <b class=\"mono\">"+rot.toFixed(1)+"</b> + เขียน "+n+" แทร็ก<div class=\"big\" style=\"color:var(--c)\">"+t.toFixed(1)+" ms</div>"+msg;
+    setTimeout(function(){paint(function(){return true;},"var(--b)");paint(function(p){return p.getAttribute("data-f")==="g";},"var(--muted)");},3000);
+  }finally{wBusy=false;}
+};
+d.read=async function(){
+  d.last=null;var out=$("#seekOut"+sfx);
+  if(rpm===0){out.innerHTML="<b>มอเตอร์หยุดอยู่</b> หัวอ่านอ่านไม่ได้จนกว่าจานจะหมุนขึ้นความเร็ว (spin-up) ซึ่งใช้เวลาหลายวินาที เป็นเหตุที่ไดรฟ์ที่หลับอยู่ตอบสนองช้าในครั้งแรก";return;}
+  if(!FILES.length){out.innerHTML="ยังไม่มีไฟล์บนจาน กด <b>สั่งเขียนไฟล์</b> ก่อน แล้วค่อยกด <b>สั่งอ่านไฟล์ที่เขียน</b> หัวอ่านจะไปอ่านไฟล์เหล่านั้นตามลำดับที่เขียน";return;}
+  if(wBusy)return;wBusy=true;
+  var rev=60000/rpm,tot=0,rows="",i;
+  try{
+    for(i=0;i<FILES.length;i++){
+      var f=FILES[i],seek=0,rot=0,rd=0,sub=0,extra="";
+      out.textContent="กำลังอ่านไฟล์ที่ "+(i+1)+" จาก "+FILES.length+" ...";
+      if(f.frag){
+        for(var q=0;q<f.frag.length;q++){
+          var aq=angleFor(TR(f.frag[q])),sq=seekMs(aq);ring(aq);await moveTo(aq,520);
+          seek+=sq;rot+=rev/2;rd+=rev*(f.fac||1);
+          (function(id,kq){paint(function(p){return p.getAttribute("data-f")===String(id)&&p.getAttribute("data-k")===String(kq);},"var(--a)");})(i,f.frag[q]);
+          await sleep(500);
+        }
+        extra=" แตก "+f.frag.length+" ท่อน";
+      }else{
+        seek=seekMs(f.a);rot=rev/2;rd=f.big?f.tr*rev*(f.fac||1)+(f.tr-1):0.1;
+        ring(f.a);await moveTo(f.a,520);
+        (function(id){paint(function(p){return p.getAttribute("data-f")===String(id);},"var(--a)");})(i);
+        await sleep(f.big?700:420);
+      }
+      sub=seek+rot+rd;tot+=sub;
+      rows+="<div>ไฟล์ที่ "+(i+1)+(f.big?" (ไฟล์ใหญ่ "+f.tr+" แทร็ก"+extra+")":" (ไฟล์เล็ก"+(f.cache?" ในโซนแคช":"")+")")+": เลื่อนหัว <b class=\"mono\">"+seek.toFixed(1)+"</b> + รอหมุน <b class=\"mono\">"+rot.toFixed(1)+"</b> + อ่าน <b class=\"mono\">"+rd.toFixed(1)+"</b> = <b class=\"mono\">"+sub.toFixed(1)+" ms</b></div>";
+    }
+    d.last=tot;out.innerHTML="อ่านไฟล์ที่เขียนไว้ "+FILES.length+" ไฟล์ ตามลำดับที่เขียน (แถบสีส้มคือที่กำลังอ่าน) "+(dtype==="smr"?"การอ่านของ SMR ไม่ช้ากว่า CMR":"")+rows+"<div class=\"big\">"+tot.toFixed(1)+" ms</div>SSD อ่านไฟล์เล็กแบบเดียวกันใช้ราว 0.1 ms ต่อไฟล์";
+    setTimeout(function(){paint(function(p){return p.getAttribute("data-f")!=="g";},"var(--b)");},2500);
+  }finally{wBusy=false;}
+};
+
+  d.seed=function(){seedState();};
+  d.isBusy=function(){return wBusy;};
+  d.type=function(){return dtype;};
+  draw();drawPlatter();
+  return d;
+}
+var hostSvg=$("#hddsvg").outerHTML;
+$("#svg2host").innerHTML=hostSvg.replace(/id="(hddsvg|plat|tracks|written|trk|arm|head)"/g,'id="$12"');
+var A=Disk("","cmr"),B=Disk("2","smr");
+setRpm(7200);
+seg("#rpmSeg",function(b){setRpm(parseInt(b.dataset.rpm,10));});
+seg("#wMode",function(b){wMode=b.dataset.m;});
+var OPN={write:"เขียน",read:"อ่าน",edit:"แก้ไฟล์"};
+function pairBusy(){return A.isBusy()||B.isBusy();}
+function setBtns(dis){["seekBtn","writeBtn","editBtn","clearBtn"].forEach(function(id){var e=$("#"+id);if(e)e.disabled=dis;});}
+async function runBoth(op){
+  if(pairBusy())return;
+  setBtns(true);
+  try{
+    await Promise.all([A[op](),B[op]()]);
+    if(A.last!=null&&B.last!=null){
+      var ta=A.type().toUpperCase(),tb=B.type().toUpperCase(),r=Math.max(A.last,B.last)/Math.max(0.1,Math.min(A.last,B.last));
+      var w=A.last<B.last?ta:tb;
+      $("#cmpSum").innerHTML="<b>"+OPN[op]+"พร้อมกัน:</b> "+ta+" <span class=\"mono\">"+A.last.toFixed(1)+" ms</span> · "+tb+" <span class=\"mono\">"+B.last.toFixed(1)+" ms</span> "+(r<1.05?"<b>(เท่ากัน)</b>":"<b>("+w+" เร็วกว่า "+r.toFixed(1)+" เท่า)</b>");
+    }else $("#cmpSum").textContent="";
+  }finally{setBtns(false);}
+}
+$("#seekBtn").addEventListener("click",function(){runBoth("read");});
+$("#writeBtn").addEventListener("click",function(){runBoth("write");});
+$("#editBtn").addEventListener("click",function(){runBoth("edit");});
+$("#clearBtn").addEventListener("click",function(){if(pairBusy())return;A.clear();B.clear();$("#cmpSum").textContent="";});
+seg("#dState",function(b){if(pairBusy())return;dstate=b.dataset.st;A.seed();B.seed();$("#cmpSum").textContent="";});
+window.setDiskPair=function(t){
+  if(pairBusy())return;var o=t==="cmr"?"smr":"cmr";
+  A.setType(t);B.setType(o);$("#tagA").textContent=t.toUpperCase();$("#tagB").textContent=o.toUpperCase();$("#cmpSum").textContent="";
+};
 
 /* ---------- 2. compare bars ---------- */
 var ROWS=[
@@ -699,12 +1798,14 @@ $("#randBtn").addEventListener("click",function(){
 });
 var dH=$("#dH"),dS=$("#dS");
 $("#dropBtn").addEventListener("click",function(){
+  window.dxDrop&&window.dxDrop();
   dH.classList.remove("fall");dS.classList.remove("fall");void dH.offsetWidth;
   dH.classList.add("fall");dS.classList.add("fall");
   $("#mH").innerHTML="<b style=\"color:var(--warn)\">เสี่ยงสูง</b> หัวอ่านอาจกระแทกหรือขูดผิวจาน ผิวจานเป็นรอยแล้วข้อมูลตรงนั้นหาย โอกาสรอดขึ้นกับว่าจานกำลังหมุนอยู่หรือไม่";
   $("#mS").innerHTML="<b style=\"color:var(--c)\">รอดได้ดีกว่า</b> ไม่มีหัวอ่านหรือจานให้พัง แต่ขั้วต่อและบอร์ดยังเสียหายได้ ตกแรง ๆ ก็ยังเสี่ยง";
 });
 $("#liftBtn").addEventListener("click",function(){
+  window.dxLift&&window.dxLift();
   dH.classList.remove("fall");dS.classList.remove("fall");$("#mH").textContent="";$("#mS").textContent="";
 });
 $("#vtable").addEventListener("click",function(e){
@@ -760,6 +1861,471 @@ $$("nav.top a").forEach(function(a){a.addEventListener("click",function(e){
   var t=document.getElementById(a.getAttribute("href").slice(1));if(!t)return;
   e.preventDefault();t.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
 });});
+})();
+
+/* ===== why bigger drives are faster ===== */
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function seg(el,cb){el.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;Array.prototype.forEach.call(el.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});cb(b);});}
+  /* tabs */
+  seg($("#whyTabs"),function(b){["p1","p2","p3"].forEach(function(p){$("#"+p).hidden=(p!==b.dataset.p);});});
+  /* 1: platter x rpm */
+  var rpmBig=7200;
+  function eq1(){
+    var geo=1.46,rr=rpmBig/5400,tot=geo*rr,pp=120,big=pp*tot;
+    $("#dBig").style.setProperty("--sp",(rpmBig===7200?1.2:1.6)+"s");
+    $("#eq1").innerHTML="แทร็กนอกสุดของจาน 3.5 นิ้วยาวกว่าราว <b class=\"mono\">"+geo.toFixed(2)+"×</b> คูณรอบหมุน <b class=\"mono\">"+rr.toFixed(2)+"×</b> = ต่อเนื่องเร็วกว่าราว <b class=\"mono\">"+tot.toFixed(2)+"×</b> ถ้า My Passport เขียนต่อเนื่องได้ราว 120 MB/s ลูกใหญ่จะได้ราว <b class=\"mono\">"+Math.round(big)+" MB/s</b> ตรงกับช่วง 150 ถึง 250 MB/s ในตารางด้านบน (ความจุสูงมีข้อมูลต่อแทร็กหนาแน่นกว่า จึงเร็วขึ้นอีก)";
+  }
+  seg($("#rpmBig"),function(b){rpmBig=parseInt(b.dataset.r,10);eq1();});
+  eq1();
+  /* 2: power */
+  var hub=false;
+  $("#hubBtn").addEventListener("click",function(){
+    hub=!hub;
+    $("#w1").style.width=hub?"9%":"22%";$("#wv1").textContent=hub?"~2 W":"4.5 W";
+    $("#hubBtn").textContent=hub?"ต่อพอร์ตตรงกลับ":"ลองต่อผ่านฮับที่ไม่มีไฟ";
+    $("#eq2").innerHTML=hub?"<b style=\"color:var(--warn)\">ไฟไม่พอ</b> ฮับที่ไม่มีไฟเลี้ยงต้องแบ่งไฟกับอุปกรณ์อื่น ไดรฟ์พกพาอาจหมุนไม่ขึ้น หลุดกลางทาง หรือทำงานช้า และถ้าหลุดตอนเขียนก็เสี่ยงไฟล์เสีย":"ต่อพอร์ตตรงบนคอมพิวเตอร์ ใช้สายที่ให้มาและสั้น ๆ ไดรฟ์พกพาได้ไฟเต็มที่ที่พอร์ตจะให้ได้";
+  });
+  /* 3: CMR vs SMR */
+  var mode="cmr",busy=false;
+  function drawTrks(){
+    var h="";for(var i=1;i<=8;i++)h+="<div class=\"tk\" data-n=\"แทร็ก "+i+"\"></div>";
+    $("#trks").innerHTML=h;$("#trks").className="trks "+mode;
+    $("#eq3").innerHTML=mode==="cmr"?"<b>CMR:</b> แต่ละแทร็กมีช่องว่างกันชน แก้แทร็กที่ 3 เขียนใหม่ <b class=\"mono\">1 แทร็ก</b>":"<b>SMR:</b> แทร็กซ้อนทับกัน แก้แทร็กที่ 3 ต้องเขียนใหม่ตั้งแต่แทร็ก 3 ถึงท้ายแถบ <b class=\"mono\">6 แทร็ก</b> (ในไดรฟ์จริงแถบยาวหลายสิบถึงหลายร้อยแทร็ก)";
+  }
+  seg($("#smrSeg"),function(b){mode=b.dataset.m;drawTrks();});
+  $("#smrBtn").addEventListener("click",function(){
+    if(busy)return;busy=true;drawTrks();
+    var ts=$("#trks").querySelectorAll(".tk"),last=mode==="cmr"?2:7,k=2,n=0;
+    function step(){
+      ts[k].className="tk "+(k===2?"hot":"rew");n++;
+      if(k>=last){busy=false;$("#eq3").innerHTML=(mode==="cmr"?"<b>CMR:</b> เขียนจริง ":"<b>SMR:</b> เขียนจริง ")+"<b class=\"mono\">"+n+" แทร็ก</b> เพื่อแก้ข้อมูลชิ้นเดียว "+(mode==="smr"?"งานเพิ่มนี้คือสาเหตุที่ SMR ช้าลงเมื่อแก้หรือเขียนทับบ่อย":"");return;}
+      k++;setTimeout(step,reduce?10:260);
+    }
+    step();
+  });
+  drawTrks();
+
+  /* 3b: write/read simulation */
+  var smBusy=false,smSc="new",SMN=12,SMD=8,CACHE=4;
+  function smSleep(ms){return new Promise(function(r){setTimeout(r,reduce?5:ms);});}
+  function smDraw(k,empty){
+    var h="";for(var i=1;i<=SMN;i++)h+="<div class=\"smc"+(!empty&&i<=SMD?" has":"")+(k==="smr"&&smSc==="long"&&i<=CACHE?" cz":"")+"\" data-n=\""+i+"\"></div>";
+    $("#smT-"+k).innerHTML=h;$("#smS-"+k).innerHTML="";
+  }
+  function smReset(){var e=smSc==="long";smDraw("cmr",e);smDraw("smr",e);$("#smOut").textContent="เลือกสถานการณ์แล้วกด \"เริ่มจำลอง\"";}
+  seg($("#smSc"),function(b){if(smBusy)return;smSc=b.dataset.s;smReset();});
+  function plan(k){
+    var a=[],i;
+    if(smSc==="new"){for(i=9;i<=12;i++)a.push([i,"on",1]);}
+    else if(smSc==="edit"){a.push([3,"on",1]);if(k==="smr")for(i=4;i<=SMD;i++)a.push([i,"rw",1]);}
+    else if(smSc==="long"){for(i=1;i<=SMN;i++){var slow=k==="smr"&&i>CACHE;a.push([i,slow?"slow":"on",slow?3.3:1]);}}
+    else{for(i=2;i<=6;i++)a.push([i,"rd",1]);}
+    return a;
+  }
+  async function smRun(k,p,res){
+    var cs=$("#smT-"+k).querySelectorAll(".smc"),t=0;
+    for(var j=0;j<p.length;j++){
+      var c=cs[p[j][0]-1];c.className="smc "+p[j][1]+(k==="smr"&&smSc==="long"&&p[j][0]<=CACHE?" cz":"");
+      t+=p[j][2];$("#smS-"+k).innerHTML="แทร็กที่ทำแล้ว <b class=\"mono\">"+(j+1)+"</b> · เวลา <b class=\"mono\">"+t.toFixed(1)+"</b>";
+      await smSleep(Math.min(420,170*p[j][2]));
+    }
+    res[k]={n:p.length,t:t};
+  }
+  $("#smGo").addEventListener("click",async function(){
+    if(smBusy)return;smBusy=true;$("#smGo").disabled=true;smReset();
+    var res={};$("#smOut").textContent="กำลังจำลอง...";
+    try{
+      await Promise.all([smRun("cmr",plan("cmr"),res),smRun("smr",plan("smr"),res)]);
+      var c=res.cmr,m=res.smr,r=m.t/c.t,msg;
+      if(smSc==="new")msg="เขียนต่อท้ายที่ว่าง ทั้งสองแบบทำงานเท่ากัน SMR เขียนไปข้างหน้าตามลำดับได้ปกติ ไม่มีปัญหา";
+      else if(smSc==="edit")msg="แก้ข้อมูลแทร็กเดียว CMR เขียนใหม่ "+c.n+" แทร็ก SMR ต้องเขียน "+m.n+" แทร็ก เพราะแทร็กหลังที่ซ้อนอยู่จะถูกทับ ต้องเขียนข้อมูลเดิมกลับให้ครบ ยิ่งแถบยาว ยิ่งเสียเวลามาก";
+      else if(smSc==="long")msg="ช่วงแรกที่แคชยังไม่เต็ม SMR เร็วเท่า CMR พอแคชเต็ม ต้องรอจัดข้อมูลลงแถบซ้อน ความเร็วตก ทำให้ใช้เวลารวมมากกว่า CMR ราว "+r.toFixed(1)+" เท่า";
+      else msg="การอ่านเหมือนกันทุกประการ SMR ไม่ได้อ่านช้ากว่า เพราะหัวอ่านแคบกว่าหัวเขียน อ่านแทร็กที่ซ้อนกันได้ชัด ปัญหาของ SMR อยู่ที่การเขียนทับ ไม่ใช่การอ่าน (แต่ถ้าไดรฟ์กำลังจัดข้อมูลเบื้องหลังอยู่ การอ่านอาจช้าลงชั่วคราว)";
+      $("#smOut").innerHTML="<b>CMR:</b> <span class=\"mono\">"+c.t.toFixed(1)+"</span> หน่วยเวลา · <b>SMR:</b> <span class=\"mono\">"+m.t.toFixed(1)+"</span> หน่วยเวลา"+(r>1.05?" <b style=\"color:var(--warn)\">(SMR ช้ากว่า "+r.toFixed(1)+" เท่า)</b>":" <b>(เท่ากัน)</b>")+"<div style=\"margin-top:6px\">"+msg+"</div>";
+    }finally{smBusy=false;$("#smGo").disabled=false;}
+  });
+  smReset();
+
+  /* 5b: SSD read/write simulation (two drives: TRIM on / off) */
+  var SXN=7,SXP=8,sxMode="s1",sxState="empty";
+  function Ssd(sfx,trim){
+    var d={last:null,kind:""},S=[],OPB=SXN-1,cells=[],blocks=[],heads=[],FILES=[],busy=false,FL=[];
+    var G=function(x){return $(x+sfx);};
+    (function build(){
+      var h="",b,p;for(b=0;b<SXN;b++){h+="<div class=\"sxb\"><div class=\"sxbh\"></div><div class=\"sxpg\">";for(p=0;p<SXP;p++)h+="<div class=\"sxp\"></div>";h+="</div></div>";}
+      G("#sxGrid").innerHTML=h;cells=G("#sxGrid").querySelectorAll(".sxp");blocks=G("#sxGrid").querySelectorAll(".sxb");heads=G("#sxGrid").querySelectorAll(".sxbh");
+    })();
+    function paint(){
+      var i,b;for(i=0;i<SXN*SXP;i++)if(cells[i])cells[i].className="sxp "+S[i]+(FL[i]?" "+FL[i]:"");
+      for(b=0;b<SXN;b++){if(blocks[b])blocks[b].className="sxb"+(b===OPB?" op":"");if(heads[b])heads[b].textContent=b===OPB?"สำรอง (OP)":"บล็อก "+b;}
+    }
+    function freeCount(){var c=0,i;for(i=0;i<SXN*SXP;i++)if(Math.floor(i/SXP)!==OPB&&S[i]==="e")c++;return c;}
+    function firstFree(){var i;for(i=0;i<SXN*SXP;i++)if(Math.floor(i/SXP)!==OPB&&S[i]==="e")return i;return -1;}
+    async function flash(i,c,ms){FL[i]=c;paint();await smSleep(ms);FL[i]="";paint();}
+    function seed(msg){
+      var i;S=[];for(i=0;i<SXN*SXP;i++)S.push("e");
+      function f(b,pat){for(var p=0;p<SXP;p++){var c=pat.charAt(p);S[b*SXP+p]=c==="v"?"v":c==="o"?"i":c==="d"?(trim?"i":"z"):"e";}}
+      if(sxState==="empty"){f(0,"vvvveeee");}
+      else if(sxState==="full"){f(0,"vovvovov");f(1,"vvovvvov");f(2,"ovvvovvv");f(3,"vvvovvov");f(4,"vvovvvvo");f(5,"vvvvvvee");}
+      else{f(0,"vddvoddo");f(1,"oddvddov");f(2,"vvvvddoo");f(3,"ddddddoo");f(4,"vodddvdd");f(5,"vvveeeee");}
+      OPB=SXN-1;FILES=[];FL=[];paint();
+      var base={empty:"ไดรฟ์ว่างโล่ง มีหน้าว่างเหลือเยอะ",full:"<b>ใกล้เต็ม:</b> หน้าว่างเหลือน้อยมาก ต้องเก็บกวาดก่อนจะเขียนได้",frag:"<b>ลบไฟล์มาเยอะ:</b> มีหน้าเก่าที่เป็นขยะกระจายทั่ว"+(trim?" ไดรฟ์ที่เปิด TRIM รู้ว่าหน้าไหนเป็นขยะ (ลายทาง)":" ไดรฟ์ที่ไม่มี TRIM ยังคิดว่าไฟล์ที่ลบไปเป็นข้อมูลปกติ (สีเขียวจาง) รู้เฉพาะหน้าที่ถูกเขียนทับ")}[sxState];
+      G("#sxOut").innerHTML=msg||base+" ลองกด \"สั่งเขียนไฟล์\"";
+    }
+    async function gc(res){
+      var best=0,bi=-1,b,p,cnt,src,dst,k=0,copies=0;
+      for(b=0;b<SXN;b++)if(b!==OPB){cnt=0;for(p=0;p<SXP;p++)if(S[b*SXP+p]==="i")cnt++;if(cnt>best){best=cnt;bi=b;}}
+      if(bi<0)return false;
+      dst=OPB*SXP;
+      G("#sxOut").textContent="ที่ว่างไม่พอ ไดรฟ์เก็บกวาด (GC) บล็อก "+bi+" ย้ายข้อมูลที่ยังใช้อยู่ไปพื้นที่สำรองก่อน ...";
+      for(p=0;p<SXP;p++){
+        src=bi*SXP+p;
+        if(S[src]==="v"||S[src]==="z"){await flash(src,"rd",80);S[dst+k]=S[src];k++;copies++;await flash(dst+k-1,"cp",100);S[src]="i";paint();}
+      }
+      for(p=0;p<SXP;p++)FL[bi*SXP+p]="er";paint();await smSleep(320);
+      for(p=0;p<SXP;p++){FL[bi*SXP+p]="";S[bi*SXP+p]="e";}
+      OPB=bi;paint();res.copies+=copies;res.erases++;res.t+=copies*11+60;
+      return true;
+    }
+    async function ensure(n,res){var g=0;while(freeCount()<n&&g++<30){if(!(await gc(res)))return false;}return freeCount()>=n;}
+    function gcMsg(n,res){
+      if(!res.erases)return "ไม่ต้องเก็บกวาด เขียนลงหน้าว่างได้เลย";
+      return "ต้องเก็บกวาด <b>"+res.erases+" ครั้ง</b> คัดลอกหน้าเก่า <b class=\"mono\">"+res.copies+"</b> หน้า (write amplification "+((n+res.copies)/n).toFixed(1)+" เท่า)"+(!trim&&res.copies>0?" ไดรฟ์ที่ไม่มี TRIM ต้องคัดลอกแม้ไฟล์ที่ลบไปแล้ว เพราะไม่รู้ว่าเป็นขยะ":"");
+    }
+    function guard(fn){return async function(){if(busy)return;busy=true;d.last=null;d.kind="";try{await fn();}finally{busy=false;}};}
+    d.isBusy=function(){return busy;};
+    d.seed=function(m){seed(m);};
+    d.clear=function(){if(busy)return;seed("ล้างที่เขียนแล้ว (ข้อมูลเดิมกลับเป็นตามสภาพไดรฟ์ที่เลือก)");};
+    d.write=guard(async function(){
+      var n=sxMode==="s1"?1:sxMode==="big"?12:5,res={t:0,copies:0,erases:0},out=G("#sxOut"),i,pg=[];
+      out.textContent="กำลังเขียน...";
+      if(!(await ensure(n,res))){d.kind="write";d.last=res.t;out.innerHTML="<b>ไม่มีหน้าที่คืนได้อีกแล้ว</b> ทุกหน้าถูกนับเป็นข้อมูลใช้งาน เขียนไม่ได้จนกว่าจะลบไฟล์";return;}
+      for(i=0;i<n;i++){var k=firstFree();S[k]="v";pg.push(k);await flash(k,"wr",sxMode==="big"?120:340);res.t+=10;}
+      if(sxMode==="sc")pg.forEach(function(x){FILES.push({pages:[x],big:false});});else FILES.push({pages:pg,big:sxMode==="big"});
+      d.kind="write";d.last=res.t;
+      out.innerHTML=(sxMode==="s1"?"เขียนไฟล์เล็ก 1 หน้า":sxMode==="big"?"เขียนไฟล์ใหญ่ 12 หน้า":"เขียนไฟล์เล็กกระจาย 5 ชิ้น")+"<div class=\"big\" style=\"color:var(--b)\">"+res.t+" หน่วย</div>"+gcMsg(n,res)+(sxMode==="sc"?" ไฟล์เล็กกระจายไม่ทำให้ช้ากว่า เพราะไม่มีหัวต้องเลื่อน":"");
+    });
+    d.read=guard(async function(){
+      var out=G("#sxOut"),t=0,i,j,f;
+      if(!FILES.length){out.innerHTML="ยังไม่มีไฟล์บนไดรฟ์ กด <b>สั่งเขียนไฟล์</b> ก่อน";return;}
+      for(i=0;i<FILES.length;i++){f=FILES[i];out.textContent="กำลังอ่านไฟล์ที่ "+(i+1)+" จาก "+FILES.length+" ...";
+        for(j=0;j<f.pages.length;j++){await flash(f.pages[j],"rd",f.big?70:260);t+=1;}}
+      d.kind="read";d.last=t;
+      out.innerHTML="อ่านไฟล์ที่เขียนไว้ "+FILES.length+" ไฟล์<div class=\"big\">"+t+" หน่วย</div>หน้าละ 1 หน่วยเท่ากันหมด ไม่ว่าอยู่บล็อกไหน ไม่มีหัวต้องเลื่อนและไม่ต้องรอจานหมุน (ของจริงอ่านหลายหน้าพร้อมกันได้อีก)";
+    });
+    d.edit=guard(async function(){
+      var out=G("#sxOut"),res={t:0,copies:0,erases:0},f,k,i,nk;
+      if(!FILES.length){out.innerHTML="ยังไม่มีไฟล์บนไดรฟ์ กด <b>สั่งเขียนไฟล์</b> ก่อน";return;}
+      f=FILES[FILES.length-1];k=Math.min(2,f.pages.length);
+      out.textContent="กำลังแก้ไฟล์ล่าสุด...";
+      if(!(await ensure(k,res))){out.innerHTML="<b>ไม่มีหน้าว่างพอ</b>";return;}
+      for(i=0;i<k;i++){nk=firstFree();S[nk]="v";await flash(nk,"wr",360);res.t+=10;S[f.pages[i]]="i";paint();f.pages[i]=nk;await smSleep(160);}
+      d.kind="edit";d.last=res.t;
+      out.innerHTML="แก้ข้อมูล "+k+" หน้าของไฟล์ล่าสุด<div class=\"big\" style=\"color:var(--c)\">"+res.t+" หน่วย</div>SSD เขียนทับที่เดิมไม่ได้ จึงเขียนฉบับใหม่ลงหน้าว่าง แล้วทำเครื่องหมายหน้าเก่าเป็นขยะ (ลายทาง) "+gcMsg(k,res)+" <mark>ต่างจาก HDD ที่เขียนทับที่เดิมได้ตรง ๆ</mark>";
+    });
+    d.del=guard(async function(){
+      var out=G("#sxOut"),f,i;
+      if(!FILES.length){out.innerHTML="ยังไม่มีไฟล์บนไดรฟ์ กด <b>สั่งเขียนไฟล์</b> ก่อน";return;}
+      f=FILES.pop();
+      for(i=0;i<f.pages.length;i++){S[f.pages[i]]=trim?"i":"z";await flash(f.pages[i],"er",120);}
+      paint();d.kind="del";d.last=0;
+      out.innerHTML="ลบไฟล์ล่าสุดแล้ว (ระบบแค่ลบรายการในสมุดจดไฟล์ ใช้เวลาเกือบเป็นศูนย์) "+(trim?"ไดรฟ์ที่เปิด TRIM ได้รับแจ้ง จึงรู้ทันทีว่าหน้าไหนเป็นขยะ (ลายทาง) เก็บกวาดทีหลังได้ง่าย":"ไดรฟ์ที่ไม่มี TRIM ไม่ได้รับแจ้ง ยังคิดว่าหน้าเหล่านี้เป็นข้อมูลปกติ (สีเขียวจาง) ต่อไปต้องคัดลอกมันทิ้งโดยเปล่าประโยชน์ตอนเก็บกวาด");
+    });
+    seed();
+    return d;
+  }
+  var SA=Ssd("",true),SB=Ssd("2",false);
+  var SOPN={write:"เขียน",read:"อ่าน",edit:"แก้ไฟล์",del:"ลบไฟล์"};
+  function sxBusy(){return SA.isBusy()||SB.isBusy();}
+  function sxBtns(dis){["sxRead","sxWrite","sxEdit","sxDel","sxClear"].forEach(function(id){var e=$("#"+id);if(e)e.disabled=dis;});}
+  async function runSsd(op){
+    if(sxBusy())return;sxBtns(true);
+    try{
+      await Promise.all([SA[op](),SB[op]()]);
+      if(op==="del"){$("#sxSum").innerHTML="<b>ลบไฟล์พร้อมกัน:</b> ทั้งสองฝั่งเสร็จทันที แต่ข้างในต่างกัน ลองสั่ง <b>เขียนไฟล์ใหญ่</b> ต่อ แล้วดูว่าฝั่งไหนต้องเก็บกวาดหนักกว่า";}
+      else if(SA.last!=null&&SB.last!=null){
+        var r=Math.max(SA.last,SB.last)/Math.max(0.1,Math.min(SA.last,SB.last)),w=SA.last<SB.last?"เปิด TRIM":"ไม่มี TRIM";
+        $("#sxSum").innerHTML="<b>"+SOPN[op]+"พร้อมกัน:</b> เปิด TRIM <span class=\"mono\">"+SA.last+" หน่วย</span> · ไม่มี TRIM <span class=\"mono\">"+SB.last+" หน่วย</span> "+(r<1.05?"<b>(เท่ากัน)</b>":"<b>("+w+" เร็วกว่า "+r.toFixed(1)+" เท่า)</b>");
+      }else $("#sxSum").textContent="";
+    }finally{sxBtns(false);}
+  }
+  $("#sxRead").addEventListener("click",function(){runSsd("read");});
+  $("#sxWrite").addEventListener("click",function(){runSsd("write");});
+  $("#sxEdit").addEventListener("click",function(){runSsd("edit");});
+  $("#sxDel").addEventListener("click",function(){runSsd("del");});
+  $("#sxClear").addEventListener("click",function(){if(sxBusy())return;SA.clear();SB.clear();$("#sxSum").textContent="";});
+  seg($("#sxMode"),function(b){sxMode=b.dataset.m;});
+  seg($("#sxState"),function(b){if(sxBusy())return;sxState=b.dataset.st;SA.seed();SB.seed();$("#sxSum").textContent="";});
+
+  var hxType="cmr",hxSc="read",hxBusy=false,HN=12,HD=8,HC=4,JUMP=1.5,SLOW=3.3;
+  function hxSleep(ms){return new Promise(function(r){setTimeout(r,reduce?5:ms);});}
+  function hxDraw(){
+    var e=hxSc==="long",h="";
+    for(var i=1;i<=HN;i++)h+="<div class=\"smc"+(!e&&i<=HD?" has":"")+(hxType==="smr"&&e&&i<=HC?" cz":"")+"\" data-n=\""+i+"\"></div>";
+    $("#hxT").innerHTML=h;$("#hxL").className="sml"+(hxType==="smr"?" shing":"");$("#hxS").innerHTML="";
+    $("#hxTag").textContent=hxType.toUpperCase();
+    $("#hxOut").textContent="เลือกสถานการณ์แล้วกด \"เริ่มจำลอง\"";
+  }
+  function hxPlan(t,sc){
+    var a=[],i;
+    if(sc==="read"){[2,7,4,6,3].forEach(function(x){a.push([x,"rd",1,JUMP]);});}
+    else if(sc==="new"){for(i=9;i<=12;i++)a.push([i,"on",1,i===9?JUMP:0]);}
+    else if(sc==="edit"){a.push([3,"on",1,JUMP]);if(t==="smr")for(i=4;i<=HD;i++)a.push([i,"rw",1,0]);}
+    else{for(i=1;i<=HN;i++){var sl=t==="smr"&&i>HC;a.push([i,sl?"slow":"on",sl?SLOW:1,i===1?JUMP:0]);}}
+    return a;
+  }
+  function hxCost(t,sc){var c=0;hxPlan(t,sc).forEach(function(x){c+=x[2]+x[3];});return c;}
+  seg($("#hxSc"),function(b){if(hxBusy)return;hxSc=b.dataset.s;hxDraw();});
+  $("#hxGo").addEventListener("click",async function(){
+    if(hxBusy)return;hxBusy=true;$("#hxGo").disabled=true;hxDraw();
+    var p=hxPlan(hxType,hxSc),cs=$("#hxT").querySelectorAll(".smc"),t=0,j,jumps=0,out=$("#hxOut");
+    try{
+      for(j=0;j<p.length;j++){
+        if(p[j][3]){jumps++;t+=p[j][3];$("#hxS").innerHTML="เลื่อนหัวไปแทร็ก "+p[j][0]+" ... เวลา <b class=\"mono\">"+t.toFixed(1)+"</b>";await hxSleep(380);}
+        cs[p[j][0]-1].className="smc "+p[j][1]+(hxType==="smr"&&hxSc==="long"&&p[j][0]<=HC?" cz":"");
+        t+=p[j][2];$("#hxS").innerHTML="แทร็กที่ทำแล้ว <b class=\"mono\">"+(j+1)+"</b> · เวลา <b class=\"mono\">"+t.toFixed(1)+"</b>";
+        await hxSleep(Math.min(420,200*p[j][2]));
+      }
+      var other=hxType==="cmr"?"smr":"cmr",oc=hxCost(other,hxSc),msg;
+      if(hxSc==="read")msg="อ่านแต่ละแทร็กที่อยู่คนละที่ ต้องเลื่อนหัวทุกครั้ง ("+jumps+" ครั้ง) นี่คือเหตุที่ HDD ช้ากว่า SSD มากเมื่ออ่านไฟล์กระจัดกระจาย CMR กับ SMR อ่านเท่ากัน เพราะปัญหาของ SMR อยู่ที่การเขียนทับ";
+      else if(hxSc==="new")msg="เขียนต่อท้ายที่ว่าง เลื่อนหัวครั้งเดียวแล้วเขียนต่อเนื่อง CMR กับ SMR ทำงานเท่ากัน เพราะ SMR เขียนไปข้างหน้าตามลำดับได้ปกติ";
+      else if(hxSc==="edit")msg=hxType==="cmr"?"CMR เขียนใหม่แค่แทร็ก 3 แทร็กเดียว แทร็กข้างเคียงมีช่องกันชน ไม่โดนทับ":"SMR แทร็กซ้อนกัน แก้แทร็ก 3 จึงต้องเขียนแทร็ก 4 ถึง 8 ซ้ำ ข้อมูลเดิมที่โดนซ้อนต้องถูกเขียนกลับให้ครบ <mark>ยิ่งแถบยาว ยิ่งเสียเวลามาก</mark>";
+      else msg=hxType==="cmr"?"CMR เขียนต่อเนื่องด้วยความเร็วเดิมตลอด":"ช่วงแรกที่แคชยังไม่เต็ม SMR เร็วเท่า CMR พอแคชเต็มต้องรอจัดข้อมูลลงแถบซ้อน ความเร็วตก <mark>เขียนต่อเนื่องนานจึงเห็นความเร็วตกชัด</mark>";
+      out.innerHTML="<b>"+hxType.toUpperCase()+":</b> <span class=\"mono\">"+t.toFixed(1)+"</span> หน่วยเวลา · ถ้าเป็น <b>"+other.toUpperCase()+"</b> <span class=\"mono\">"+oc.toFixed(1)+"</span>"+(Math.abs(oc-t)<0.05?" (เท่ากัน)":"")+"<div style=\"margin-top:6px\">"+msg+"</div>";
+    }finally{hxBusy=false;$("#hxGo").disabled=false;}
+  });
+  seg($("#dvSeg"),function(b){
+    var d=b.dataset.d,h=d!=="ssd";$("#hddBox").hidden=!h;$("#ssdBox").hidden=h;
+    $("#cmpCard").hidden=!h;$("#cmpSsd").hidden=h;
+    if(h&&!hxBusy){hxType=d;hxDraw();window.setDiskPair&&window.setDiskPair(d);}
+  });
+  hxDraw();
+
+  /* 6: format time simulator */
+  var fmCap=2,fmMode="quick",fmBusy=false;
+  var FMD=[{n:"HDD 3.5\" ตั้งโต๊ะ",avg:190,hdd:true,max:20},{n:"HDD 2.5\" พกพา",avg:100,hdd:true,max:5},{n:"SSD พกพา",avg:450,hdd:false,max:8}];
+  function fmSecs(d,mode,tb){
+    if(mode==="quick")return d.hdd?2+0.5*tb:1+0.2*tb;
+    if(mode==="full")return tb*1e6/d.avg;
+    return d.hdd?tb*1e6/d.avg:15+8*tb;
+  }
+  function fmFmt(sec){
+    if(sec<90)return sec.toFixed(sec<10?1:0)+" วินาที";
+    if(sec<5400)return (sec/60).toFixed(sec<600?1:0)+" นาที";
+    return (sec/3600).toFixed(1)+" ชั่วโมง";
+  }
+  function fmDraw(){
+    var h="";FMD.forEach(function(d,i){
+      var na=fmCap>d.max;
+      h+="<div class=\"fmx-row"+(na?" na":"")+"\"><b>"+d.n+"</b><div class=\"fmx-bar\"><i id=\"fmB"+i+"\"></i></div><span class=\"fmx-t\" id=\"fmT"+i+"\">"+(na?"ไม่มีรุ่นนี้":"รอเริ่ม")+"</span></div>";
+    });
+    $("#fmBars").innerHTML=h;
+  }
+  seg($("#fmCap"),function(b){if(fmBusy)return;fmCap=parseFloat(b.dataset.v);fmDraw();});
+  seg($("#fmMode"),function(b){if(fmBusy)return;fmMode=b.dataset.m;fmDraw();});
+  $("#fmGo").addEventListener("click",async function(){
+    if(fmBusy)return;fmBusy=true;$("#fmGo").disabled=true;fmDraw();
+    var T=FMD.map(function(d){return fmCap>d.max?null:fmSecs(d,fmMode,fmCap);});
+    var maxT=Math.max.apply(null,T.filter(function(x){return x!=null;}));
+    var span=Math.max(maxT,1),dur=reduce?0.05:5.5,state=T.map(function(){return 0;}),tick=60,sim=0,i;
+    try{
+      while(true){
+        sim+=span/(dur*1000/tick);
+        var done=true;
+        for(i=0;i<FMD.length;i++){
+          if(T[i]==null)continue;
+          var d=FMD[i],x;
+          if(fmMode==="quick"||!d.hdd)x=Math.min(1,sim/T[i]);
+          else{ /* HDD: outer tracks fast, inner slow */
+            var tt=Math.min(1,sim/T[i]);
+            x=(1-Math.pow(0.55,tt))/0.45; /* speed falls 45% from outer to inner track; time fraction f(x)=ln(1-0.45x)/ln(0.55) */
+            if(tt>=1)x=1;
+          }
+          state[i]=x;
+          $("#fmB"+i).style.width=(x*100).toFixed(1)+"%";
+          $("#fmT"+i).textContent=x>=1?fmFmt(T[i]):fmFmt(Math.min(sim,T[i]));
+          if(x<1)done=false;
+        }
+        if(done)break;
+        await smSleep(tick);
+      }
+      var a=T[0],hh=T[1],s=T[2],msg="";
+      if(fmMode==="quick")msg="Quick Format แทบไม่เขียนข้อมูล แค่สร้างตารางระบบไฟล์ใหม่ จึงเสร็จเร็วทุกไดรฟ์ แต่ข้อมูลเดิม <b>ยังกู้ได้ในบางกรณี</b> (ใน SSD มักหายเพราะ TRIM)";
+      else if(fmMode==="full")msg="Full Format (Windows รุ่นใหม่เขียนศูนย์ทับทั้งไดรฟ์) HDD "+(fmCap>=4?"ใช้เวลาเป็น<mark>ชั่วโมง</mark>":"ใช้เวลานาน")+" ส่วน SSD เร็วกว่า <mark>แต่ไม่จำเป็นกับ SSD</mark> เพราะเปลืองรอบเขียนของเซลล์โดยไม่ช่วยให้ลบได้แน่นอนกว่า (ใช้ Secure erase แทน) หลังเสร็จ <b>กู้ข้อมูลเดิมแทบไม่ได้</b>";
+      else msg="Secure erase ของ <b>SSD</b> สั่งให้ตัวไดรฟ์ลบเองจึงใช้เวลาเพียงไม่กี่วินาทีถึงนาที ส่วน <b>HDD ทั่วไปไม่มีทางลัด</b> ต้องเขียนทับทั้งไดรฟ์ เวลาเท่า Full Format";
+      var cmp=T[0]!=null&&s!=null?" HDD 3.5\" ใช้ <b class=\"mono\">"+fmFmt(a)+"</b> เทียบกับ SSD <b class=\"mono\">"+fmFmt(s)+"</b>"+(fmMode!=="quick"&&a/s>1.5?" (ช้ากว่าราว "+(a/s).toFixed(0)+" เท่า)":""):"";
+      $("#fmOut").innerHTML="<b>ความจุ "+fmCap+" TB</b>"+cmp+"<div style=\"margin-top:6px\">"+msg+"</div>";
+    }finally{fmBusy=false;$("#fmGo").disabled=false;}
+  });
+  fmDraw();
+
+  /* Format tiles: auto-looping head animation */
+  var FA=[
+    {id:"fat32",n:"FAT32",tc:"var(--p1)",chip:"slow",tag:"ช้า",steps:[1,2,3,4,8,15,9,18,10,20],meta:[0,1,2,3,4],files:[8,15,9,18,10,20],why:"ตารางจัดสรรแบบลิงก์ลิสต์ ไฟล์ใหญ่ต้องไล่ตามโซ่ยาว และต้องแบ่งไฟล์ที่เกิน 4 GB ไม่มี journal จึงถอดสายผิดวิธีแล้วโครงสร้างพังได้ง่าย ใช้เมื่อต้องการความเข้ากันได้สูงสุดเท่านั้น"},
+    {id:"exfat",n:"exFAT",tc:"var(--p2)",chip:"fast",tag:"เร็ว (ไฟล์ใหญ่)",steps:[0,8,9,10,11,12,13],meta:[0],files:[8,9,10,11,12,13],why:"ออกแบบมาสำหรับสื่อพกพา ใช้คลัสเตอร์ใหญ่และ bitmap บอกที่ว่าง จัดสรรไฟล์ใหญ่ได้เร็ว ไม่มี journal และมีตารางจัดสรรชุดเดียว ถอดสายตอนเขียนแล้วเสียโครงสร้างได้ง่ายกว่าระบบที่มี journal ควร Eject ทุกครั้ง"},
+    {id:"ntfs",n:"NTFS",tc:"var(--p3)",chip:"fast",tag:"เร็ว",steps:[0,1,8,9,10,14,15],meta:[0,1],files:[8,9,10,14,15],why:"ใช้ต้นไม้ค้นหา (B-tree) และ MFT หาไฟล์เร็วแม้มีเป็นแสนไฟล์ มี journal ฟื้นตัวได้ดี บน Windows ไดรเวอร์ดีมาก แต่บน Mac ต้องใช้ไดรเวอร์เสริมเพื่อเขียน ซึ่งช้ากว่าและเสี่ยงกว่า"},
+    {id:"hfs",n:"HFS+",tc:"var(--p4)",chip:"fast",tag:"เร็ว",steps:[0,1,8,9,10,16,17],meta:[0,1],files:[8,9,10,16,17],why:"ระบบดั้งเดิมของ Mac ออกแบบในยุค HDD ทำงานดีบนจานหมุน มี journal จึงมักเป็นตัวเลือกที่แนะนำสำหรับ HDD ที่ใช้กับ Mac อย่างเดียว"},
+    {id:"apfs",n:"APFS",tc:"var(--p5)",chip:"mid",tag:"กลาง (บน HDD)",steps:[0,8,9,16,17,12],meta:[0,1],files:[8,9,16,17,12],why:"ดีเยี่ยมบน SSD มี snapshot และ copy-on-write ที่ปกป้องโครงสร้างจากเหตุกะทันหัน แต่การเขียนข้อมูลใหม่ไปที่ใหม่เสมอ อาจทำให้ไฟล์กระจายบน HDD ซึ่งต้องเลื่อนหัวอ่านเพิ่ม จึงมักไม่ใช่ตัวเลือกที่ดีที่สุดสำหรับ HDD"},
+    {id:"ext4",n:"ext4",tc:"var(--p6)",chip:"fast",tag:"เร็ว",steps:[0,8,9,10,11,12],meta:[0,1],files:[8,9,10,11,12],why:"ใช้ extents ลดการกระจายของไฟล์ใหญ่ มี journal และ allocator ที่ฉลาด เหมาะกับเซิร์ฟเวอร์และ NAS ใช้ข้ามระบบไม่สะดวก"}
+  ];
+  var FAMAX=0;
+  FA.forEach(function(f){var j=0,p=0;f.steps.forEach(function(x){if(Math.abs(x-p)>1)j++;p=x;});f.j=j;if(j>FAMAX)FAMAX=j;});
+  (function(){
+    var h="";FA.forEach(function(f){
+      var c="",i;for(i=0;i<24;i++)c+="<div class=\"fa-c"+(f.meta.indexOf(i)>=0?" m":"")+(f.files.indexOf(i)>=0?" f":"")+"\"></div>";
+      h+="<div class=\"fa-tile\" style=\"--tc:"+f.tc+"\"><div class=\"fa-h\"><b>"+f.n+"</b><span class=\"fa-chip "+f.chip+"\">"+f.tag+"</span></div><div class=\"fa-strip\" id=\"fa-"+f.id+"\">"+c+"</div><div class=\"fa-lg\"><span>▨ ตาราง/ดัชนี</span><span>■ ไฟล์</span><span>● หัวอ่าน</span></div><div class=\"fa-m\"><span class=\"mono\" id=\"fj-"+f.id+"\">0</span><span>ครั้งที่หัวกระโดด</span><div class=\"mt\"><i id=\"fm-"+f.id+"\"></i></div></div><div class=\"fa-why\">"+f.why+"</div></div>";
+    });
+    $("#faGrid").innerHTML=h;
+  })();
+  async function faLoop(f,delay){
+    var cells=$("#fa-"+f.id).querySelectorAll(".fa-c");
+    await smSleep(delay);
+    if(reduce){f.files.forEach(function(i){cells[i].classList.add("on");});$("#fj-"+f.id).textContent=f.j;$("#fm-"+f.id).style.width=(f.j/FAMAX*100)+"%";return;}
+    while(true){
+      var i,p=0,j=0;
+      for(i=0;i<cells.length;i++)cells[i].className="fa-c"+(f.meta.indexOf(i)>=0?" m":"")+(f.files.indexOf(i)>=0?" f":"");
+      $("#fj-"+f.id).textContent="0";$("#fm-"+f.id).style.width="0";
+      for(i=0;i<f.steps.length;i++){
+        var x=f.steps[i];
+        if(Math.abs(x-p)>1)j++;
+        if(i>0)cells[f.steps[i-1]].classList.remove("hd");
+        cells[x].classList.add("on");cells[x].classList.add("hd");
+        $("#fj-"+f.id).textContent=j;$("#fm-"+f.id).style.width=(j/FAMAX*100)+"%";
+        p=x;await smSleep(Math.abs(x-(f.steps[i-1]||0))>1?620:340);
+      }
+      await smSleep(1800);
+    }
+  }
+  FA.forEach(function(f,k){faLoop(f,k*300);});
+
+  /* ===== formats ===== */
+  var FM=[
+    {id:"fat32",n:"FAT32",sub:"เก่าแก่ ใช้ได้ทุกที่",cl:32768,clt:"ราว 32 KB",max:"ไฟล์ละไม่เกิน 4 GB",jr:"ไม่มี",os:"ทุกระบบ รวมทีวี คอนโซล กล้องรุ่นเก่า",
+     r:{big:1,small:2,safe:1,x:5},
+     why:"ตารางจัดสรรแบบลิงก์ลิสต์ ไฟล์ใหญ่ต้องไล่ตามโซ่ยาว และต้องแบ่งไฟล์ที่เกิน 4 GB ไม่มี journal จึงถอดสายผิดวิธีแล้วโครงสร้างพังได้ง่าย ใช้เมื่อต้องการความเข้ากันได้สูงสุดเท่านั้น"},
+    {id:"exfat",n:"exFAT",sub:"ข้าม Windows กับ Mac",cl:131072,clt:"ราว 128 KB",max:"ไฟล์ใหญ่แทบไม่จำกัด",jr:"ไม่มี",os:"Windows, Mac, Linux (รุ่นใหม่), กล้องและทีวีส่วนใหญ่",
+     r:{big:4,small:3,safe:1,x:4},
+     why:"ออกแบบมาสำหรับสื่อพกพา ใช้คลัสเตอร์ใหญ่และ bitmap บอกที่ว่าง จัดสรรไฟล์ใหญ่ได้เร็ว ไม่มี journal และมีตารางจัดสรรชุดเดียว ถอดสายตอนเขียนแล้วเสียโครงสร้างได้ง่ายกว่าระบบที่มี journal ควร Eject ทุกครั้ง"},
+    {id:"ntfs",n:"NTFS",sub:"มาตรฐาน Windows",cl:4096,clt:"4 KB",max:"ไฟล์ใหญ่มากเกินใช้งานจริง",jr:"มี (จดเฉพาะ metadata)",os:"Windows เต็มรูปแบบ Mac อ่านได้อย่างเดียวโดยกำเนิด",
+     r:{big:4,small:4,safe:4,x:2},
+     why:"ใช้ต้นไม้ค้นหา (B-tree) และ MFT หาไฟล์เร็วแม้มีเป็นแสนไฟล์ มี journal ฟื้นตัวได้ดี บน Windows ไดเรเวอร์ดีมาก แต่บน Mac ต้องใช้ไดรเวอร์เสริมเพื่อเขียน ซึ่งช้ากว่าและเสี่ยงกว่า"},
+    {id:"hfs",n:"Mac OS Extended (Journaled)",sub:"HFS+ สำหรับ HDD บน Mac",cl:4096,clt:"4 KB (ตามขนาดไดรฟ์)",max:"ไฟล์ใหญ่มากเกินใช้งานจริง",jr:"มี",os:"Mac เต็มรูปแบบ Windows ต้องมีไดรเวอร์เสริม",
+     r:{big:4,small:4,safe:4,x:1},
+     why:"ระบบดั้งเดิมของ Mac ออกแบบในยุค HDD ทำงานดีบนจานหมุน มี journal จึงมักเป็นตัวเลือกที่แนะนำสำหรับ HDD ที่ใช้กับ Mac อย่างเดียว"},
+    {id:"apfs",n:"APFS",sub:"ใหม่ ออกแบบเพื่อ SSD",cl:4096,clt:"4 KB",max:"ไฟล์ใหญ่มากเกินใช้งานจริง",jr:"ไม่ใช้ journal แต่ใช้ copy-on-write",os:"Mac เท่านั้น Windows ต้องมีไดรเวอร์เสริม",
+     r:{big:3,small:3,safe:4,x:1},
+     why:"ดีเยี่ยมบน SSD มี snapshot และ copy-on-write ที่ปกป้องโครงสร้างจากเหตุกะทันหัน แต่การเขียนข้อมูลใหม่ไปที่ใหม่เสมอ อาจทำให้ไฟล์กระจายบน HDD ซึ่งต้องเลื่อนหัวอ่านเพิ่ม จึงมักไม่ใช่ตัวเลือกที่ดีที่สุดสำหรับ HDD"},
+    {id:"ext4",n:"ext4",sub:"มาตรฐาน Linux",cl:4096,clt:"4 KB",max:"ไฟล์ใหญ่มากเกินใช้งานจริง",jr:"มี",os:"Linux เป็นหลัก Windows และ Mac ต้องมีซอฟต์แวร์เสริม",
+     r:{big:4,small:4,safe:4,x:1},
+     why:"ใช้ extents ลดการกระจายของไฟล์ใหญ่ มี journal และ allocator ที่ฉลาด เหมาะกับเซิร์ฟเวอร์และ NAS ใช้ข้ามระบบไม่สะดวก"}
+  ];
+  var cur=2;
+  function dots(n){var h="";for(var i=0;i<5;i++)h+=i<n?"●":"<i>●</i>";return h;}
+  function drawF(){
+    var c=FM[cur],h="";
+    FM.forEach(function(f,i){h+="<button type=\"button\" data-i=\""+i+"\" aria-pressed=\""+(i===cur)+"\"><b>"+f.n+"</b><span>"+f.sub+"</span></button>";});
+    $("#fcards").innerHTML=h;
+    $("#fkv").innerHTML="<dt>ใช้กับ</dt><dd>"+c.os+"</dd><dt>ขนาดไฟล์</dt><dd>"+c.max+"</dd><dt>คลัสเตอร์ทั่วไป</dt><dd>"+c.clt+"</dd><dt>Journal</dt><dd>"+c.jr+"</dd>"+
+      "<dt>ไฟล์ใหญ่</dt><dd class=\"dots\">"+dots(c.r.big)+"</dd><dt>ไฟล์เล็กเยอะ</dt><dd class=\"dots\">"+dots(c.r.small)+"</dd><dt>ปลอดภัยตอนหลุด</dt><dd class=\"dots\">"+dots(c.r.safe)+"</dd><dt>ใช้ข้ามระบบ</dt><dd class=\"dots\">"+dots(c.r.x)+"</dd>";
+    $("#fwhy").innerHTML="<div class=\"h3\" style=\"font-family:var(--f-display);font-size:16px;margin-bottom:4px\">ทำไมถึงเป็นแบบนี้</div><p style=\"font-size:15px\">"+c.why+"</p><p class=\"note\">คะแนนเป็นการประเมินเชิงเปรียบเทียบบนฮาร์ดดิสก์ ไม่ใช่ผลวัด</p>";
+  }
+  $("#fcards").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;cur=parseInt(b.dataset.i,10);drawF();});
+  drawF();
+
+  /* cluster sim */
+  function szOf(x){return Math.round(1024*Math.pow(10,x/100*6.9));}      /* 1 KB .. ~8 GB */
+  function cnOf(x){return Math.round(Math.pow(10,x/100*5));}               /* 1 .. 100,000 */
+  function fb(b){if(b<1024)return b+" B";if(b<1048576)return (b/1024).toFixed(b<10240?1:0)+" KB";if(b<1073741824)return (b/1048576).toFixed(b<1.05e7?1:0)+" MB";if(b<1.0995e12)return (b/1073741824).toFixed(2)+" GB";return (b/1.0995e12).toFixed(2)+" TB";}
+  function nf(x){return x.toLocaleString("en-US");}
+  function drawC(){
+    var size=szOf(parseInt($("#szR").value,10)),cnt=cnOf(parseInt($("#cnR").value,10));
+    $("#szV").textContent=fb(size);$("#cnV").textContent=nf(cnt)+" ไฟล์";
+    var h="<thead><tr><th>Format</th><th class=\"n\">คลัสเตอร์/ไฟล์</th><th class=\"n\">พื้นที่ส่วนเกินรวม</th><th class=\"n\">ที่ใช้จริงรวม</th><th>หมายเหตุ</th></tr></thead><tbody>";
+    FM.forEach(function(f){
+      var cl=Math.ceil(size/f.cl),waste=(cl*f.cl-size)*cnt,used=cl*f.cl*cnt,note="";
+      var over=f.id==="fat32"&&size>=4294967296;
+      if(over)note="<span class=\"bad\">ไม่รองรับไฟล์เกิน 4 GB</span>";
+      else if(cl>100000)note="ตารางจัดสรรยาวมาก";
+      else if(waste/used>0.25)note="เสียพื้นที่ส่วนเกินมาก";
+      h+="<tr><td>"+f.n.replace(" (Journaled)","")+"</td><td class=\"n\">"+(over?"-":nf(cl))+"</td><td class=\"n\">"+(over?"-":fb(waste))+"</td><td class=\"n\">"+(over?"-":fb(used))+"</td><td>"+note+"</td></tr>";
+    });
+    $("#ctab").innerHTML=h+"</tbody>";
+  }
+  $("#szR").addEventListener("input",drawC);$("#cnR").addEventListener("input",drawC);drawC();
+
+  /* recommender */
+  var os="both",big="1";
+  function drawRec(){
+    var t,why;
+    if(os==="win"){t="NTFS";why="ระบบดั้งเดิมของ Windows เร็ว ฟื้นตัวดี ไม่จำกัดขนาดไฟล์";}
+    else if(os==="mac"){t="Mac OS Extended (Journaled)";why="สำหรับ HDD ที่ใช้กับ Mac อย่างเดียว ถ้าเป็น SSD ให้เลือก APFS แทน";}
+    else if(os==="both"){t=big==="1"?"exFAT":"exFAT (หรือ FAT32 ถ้าอุปกรณ์เก่าไม่รู้จัก exFAT)";why="อ่านเขียนได้ทั้ง Windows และ Mac โดยไม่ต้องลงไดรเวอร์ ไม่มี journal จึงต้อง Eject ทุกครั้งและมีสำเนาสำรอง"+(big==="1"?" ไฟล์วิดีโอเกิน 4 GB จึงใช้ FAT32 ไม่ได้":"");}
+    else if(os==="linux"){t="ext4";why="ระบบมาตรฐานของ Linux ถ้าต้องแชร์กับเครื่องอื่น ใช้ exFAT";}
+    else{t=big==="1"?"exFAT":"FAT32 (หรือ exFAT ถ้าอุปกรณ์รองรับ)";why="อุปกรณ์เหล่านี้ส่วนใหญ่รองรับ FAT32 และ exFAT เท่านั้น ตรวจคู่มือของอุปกรณ์ก่อน"+(big==="1"?" ไฟล์เกิน 4 GB ต้องใช้ exFAT":"");}
+    $("#rec").innerHTML="<h4>"+t+"</h4><p style=\"font-size:15px\">"+why+"</p>";
+  }
+  seg($("#osSeg"),function(b){os=b.dataset.o;drawRec();});
+  seg($("#bigSeg"),function(b){big=b.dataset.b;drawRec();});
+  drawRec();
+
+  /* ===== format-aware drop test ===== */
+  var dd="hdd",ds="w",df="exfat";
+  var MODEL={ /* logical-damage probability while writing / idle, and the share of files hidden when it happens */
+    fat32:{pw:0.35,pi:0.02,lo:0.2,hi:1.0},
+    exfat:{pw:0.35,pi:0.02,lo:0.2,hi:1.0},
+    ntfs:{pw:0.08,pi:0.01,lo:0.0,hi:0.05},
+    hfs:{pw:0.08,pi:0.01,lo:0.0,hi:0.05},
+    apfs:{pw:0.05,pi:0.01,lo:0.0,hi:0.04},
+    ext4:{pw:0.08,pi:0.01,lo:0.0,hi:0.05}
+  };
+  function phys(){return dd==="ssd"?{p:ds==="w"?0.03:0.02,lo:0.02,hi:0.2}:{p:ds==="w"?0.30:0.10,lo:0.05,hi:0.4};}
+  var DF=[["fat32","FAT32"],["exfat","exFAT"],["ntfs","NTFS"],["hfs","HFS+ Journaled"],["apfs","APFS"],["ext4","ext4"]];
+  var seg2="";DF.forEach(function(x){seg2+="<button type=\"button\" data-f=\""+x[0]+"\" aria-pressed=\""+(x[0]===df)+"\">"+x[1]+"</button>";});
+  $("#dxFmt").innerHTML=seg2;
+  function expected(f){
+    var m=MODEL[f],p=phys(),w=ds==="w";
+    var e=p.p*(p.lo+p.hi)/2+(w?m.pw:m.pi)*(m.lo+m.hi)/2+(w?2/60:0);
+    return Math.min(1,e);
+  }
+  function drawRisk(){
+    var h="<div style=\"margin-top:14px\"><div class=\"h3\" style=\"font-family:var(--f-display);font-size:16px\">ไฟล์ที่คาดว่าจะเสียหรือหาไม่เจอ (ค่าเฉลี่ยจากแบบจำลอง)</div>";
+    DF.forEach(function(x){
+      var e=expected(x[0]),hi=(x[0]===df);
+      h+="<div class=\"pbar\"><span class=\"k\"><b>"+(hi?"› ":"")+x[1]+"</b></span><span class=\"t\"><span class=\"f\" style=\"display:block;width:"+Math.max(1,e*100*3)+"%;background:"+(e>0.08?"var(--warn)":"var(--c)")+"\"></span></span><span class=\"v mono\">"+(e*100).toFixed(1)+"%</span></div>";
+    });
+    $("#dxRisk").innerHTML=h+"<p class=\"note\">แถบขยาย 3 เท่าเพื่อให้ดูต่างกันชัด</p></div>";
+  }
+  function r(a,b){return a+Math.random()*(b-a);}
+  function drop(){
+    var N=60,st=new Array(N).fill(0),m=MODEL[df],p=phys(),w=ds==="w",msg=[];
+    /* physical */
+    if(Math.random()<p.p){
+      var n=Math.round(N*r(p.lo,p.hi)),s=Math.floor(r(0,N-n+1));
+      for(var i=s;i<s+n&&i<N;i++)st[i]=1;
+      msg.push("<b style=\"color:var(--warn)\">เสียหายทางกายภาพ "+n+" ไฟล์</b> "+(dd==="hdd"?"หัวอ่านกระแทกผิวจาน บริเวณนั้นอ่านไม่ได้ ไม่ขึ้นกับ Format":"ชิปหรือบอร์ดเสียหาย"));
+    }
+    /* logical */
+    if(Math.random()<(w?m.pw:m.pi)){
+      var k=Math.max(1,Math.round(N*r(m.lo,m.hi))),c=0,t=0;
+      while(c<k&&t<500){var x=Math.floor(Math.random()*N);if(st[x]===0){st[x]=2;c++;}t++;}
+      msg.push("<b style=\"color:var(--a)\">ระบบไฟล์พัง "+c+" ไฟล์</b> "+(m.hi>=1?"โครงสร้างโฟลเดอร์ไม่สมบูรณ์ ไฟล์ยังอยู่บนจานแต่ระบบหาไม่เจอ ต้องใช้โปรแกรมกู้ข้อมูลและชื่อไฟล์อาจหาย":"journal ช่วยให้ฟื้นโครงสร้างได้ เสียหายเฉพาะรายการที่กำลังเปลี่ยน"));
+    }
+    /* in-flight */
+    if(w){var q=1+Math.floor(Math.random()*3),c2=0,t2=0;while(c2<q&&t2<500){var y=Math.floor(Math.random()*N);if(st[y]===0){st[y]=3;c2++;}t2++;}
+      msg.push("<b style=\"color:#c9a21a\">เขียนไม่เสร็จ "+c2+" ไฟล์</b> ไฟล์ที่กำลังเขียนอยู่ขาดท่อน ทุก Format เป็นเหมือนกัน");}
+    var h="";st.forEach(function(v){h+="<i class=\""+["","phys","lost","half"][v]+"\"></i>";});
+    $("#dxGrid").innerHTML=h;
+    var bad=st.filter(function(v){return v>0}).length;
+    $("#dxMsg").innerHTML=(msg.length?msg.join("<br>"):"<b style=\"color:var(--c)\">รอดทั้งหมด</b> รอบนี้โชคดี ไม่มีไฟล์เสียหาย")+"<br>รวมไฟล์ที่มีปัญหา <b class=\"mono\">"+bad+" / 60</b> ลองกดซ้ำหลายครั้งเพื่อดูแนวโน้ม";
+  }
+  function blank(){var h="";for(var i=0;i<60;i++)h+="<i></i>";$("#dxGrid").innerHTML=h;}
+  seg($("#dxDrive"),function(b){dd=b.dataset.d;blank();$("#dxMsg").innerHTML="";drawRisk();});
+  seg($("#dxState"),function(b){ds=b.dataset.s;blank();$("#dxMsg").innerHTML="";drawRisk();});
+  seg($("#dxFmt"),function(b){df=b.dataset.f;blank();$("#dxMsg").innerHTML="";drawRisk();});
+  window.dxDrop=drop;window.dxLift=function(){blank();$("#dxMsg").innerHTML="";};
+  blank();drawRisk();
 })();
 </script>
 </body>
