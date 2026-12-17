@@ -1,5 +1,5 @@
 {
-  "version": "2.20.7",
+  "version": "2.20.12",
   "url": "https://github.com/NongfookZ/homebrew-paddy/releases/latest",
-  "notes": "เลือกดิสก์หลักได้ในหน้าอัตโนมัติ ครบในดิสก์หลักแล้วลง Resolve และ Timeline ได้เลย ไม่ต้องรอดิสก์อื่น และถ้า OffShoot ส่งต่อจากดิสก์หลักแล้ว ParaShoot หรือการดีดการ์ดจะเริ่มทันที"
+  "notes": "ปุ่ม Sync Proxy ในหน้าทำงาน ก๊อป Proxy จากดิสก์หลักไปดิสก์อื่น (ใช้กับดิสก์ exFAT ได้) • Buddy บอกสถานะทั้งโปรแกรมแม้ไม่เปิด Auto-ingest • คลิปบน Timeline เป็นสีเขียวเมื่อ Render เสร็จ แม้คลิปมีเกรดอยู่"
 }
