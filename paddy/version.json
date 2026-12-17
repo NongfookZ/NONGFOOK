@@ -1,5 +1,5 @@
 {
-  "version": "2.21.0",
+  "version": "2.22.0",
   "url": "https://github.com/NongfookZ/homebrew-paddy/releases/latest",
-  "notes": "การตั้งค่าผูกกับไอดีแล้ว: ล็อกอินที่ Mac เครื่องไหนก็ได้การตั้งค่าชุดเดียวกัน (เก็บไว้บนเว็บ แก้ที่ไหนก็ส่งขึ้นให้เอง)"
+  "notes": "หน้าแรกมีปุ่มใหม่: ส่งให้ตัดต่อ (ก๊อป Proxy/Sound/Document/Stills ไม่เอา Footage) และ Camera report (อัปลงทุกดิสก์) • ยกเลิก Import / เอาออก / ลบคิว เลือกการ์ดหรือคิวจากรายการใน Resolve ได้"
 }
