@@ -1,5 +1,5 @@
 {
-  "version": "2.22.1",
+  "version": "2.22.2",
   "url": "https://github.com/NongfookZ/homebrew-paddy/releases/latest",
-  "notes": "จัดตามกล้อง: เลือกได้ว่าจะจัดโฟลเดอร์ Proxy ในดิสก์ไหนบ้าง • ปุ่ม Render ที่เลือก เหลือแค่ Render"
+  "notes": "เปลี่ยนรหัสผ่านเองได้ใน ตั้งค่า › บัญชี"
 }
