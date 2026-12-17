@@ -1,5 +1,5 @@
 {
-  "version": "2.22.0",
+  "version": "2.22.1",
   "url": "https://github.com/NongfookZ/homebrew-paddy/releases/latest",
-  "notes": "หน้าแรกมีปุ่มใหม่: ส่งให้ตัดต่อ (ก๊อป Proxy/Sound/Document/Stills ไม่เอา Footage) และ Camera report (อัปลงทุกดิสก์) • ยกเลิก Import / เอาออก / ลบคิว เลือกการ์ดหรือคิวจากรายการใน Resolve ได้"
+  "notes": "จัดตามกล้อง: เลือกได้ว่าจะจัดโฟลเดอร์ Proxy ในดิสก์ไหนบ้าง • ปุ่ม Render ที่เลือก เหลือแค่ Render"
 }
