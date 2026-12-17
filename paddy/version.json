@@ -1,5 +1,5 @@
 {
-  "version": "2.20.12",
+  "version": "2.20.13",
   "url": "https://github.com/NongfookZ/homebrew-paddy/releases/latest",
-  "notes": "ปุ่ม Sync Proxy ในหน้าทำงาน ก๊อป Proxy จากดิสก์หลักไปดิสก์อื่น (ใช้กับดิสก์ exFAT ได้) • Buddy บอกสถานะทั้งโปรแกรมแม้ไม่เปิด Auto-ingest • คลิปบน Timeline เป็นสีเขียวเมื่อ Render เสร็จ แม้คลิปมีเกรดอยู่"
+  "notes": "คลิกที่ตัว Buddy 3 ทีติดกัน = แอดการ์ดที่ทำสีแล้วเข้าคิวและ Render Proxy ให้เลย"
 }
