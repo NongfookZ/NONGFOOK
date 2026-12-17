@@ -1,5 +1,5 @@
 {
-  "version": "2.20.13",
+  "version": "2.20.14",
   "url": "https://github.com/NongfookZ/homebrew-paddy/releases/latest",
-  "notes": "คลิกที่ตัว Buddy 3 ทีติดกัน = แอดการ์ดที่ทำสีแล้วเข้าคิวและ Render Proxy ให้เลย"
+  "notes": "เช็กว่าการ์ดโหลดครบจากผลของ OffShoot เอง ทั้งหน้าอัตโนมัติ Auto-ingest รายการการ์ดที่โหลดแล้ว และรายงาน Backup ถ้า OffShoot หยุดกลางทางหรือไม่สำเร็จ Paddy จะแจ้งและไม่ทำขั้นต่อไป"
 }
