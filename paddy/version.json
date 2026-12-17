@@ -1,5 +1,5 @@
 {
-  "version": "2.22.4",
+  "version": "2.22.5",
   "url": "https://github.com/NongfookZ/homebrew-paddy/releases/latest",
-  "notes": "หน้าอัตโนมัติ: % ขึ้นตั้งแต่ตอนโหลดลงดิสก์แรก (SSD) แล้ว"
+  "notes": "เจอการ์ดเสียงที่เสียบช่อง SD ในตัวเครื่องแล้ว (เช่น MixPre)"
 }
