@@ -1,5 +1,5 @@
 {
-  "version": "2.22.5",
+  "version": "2.27.0",
   "url": "https://github.com/NongfookZ/homebrew-paddy/releases/latest",
-  "notes": "เจอการ์ดเสียงที่เสียบช่อง SD ในตัวเครื่องแล้ว (เช่น MixPre)"
+  "notes": "หน้า Still ใหม่: Grab Still ลง Album ใน Gallery, Export Still, Marker แยกตาม Album และลบตามเมื่อ Still ถูกลบ"
 }
