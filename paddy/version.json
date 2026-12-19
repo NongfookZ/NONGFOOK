@@ -1,5 +1,5 @@
 {
-  "version": "2.28.0",
+  "version": "2.29.2",
   "url": "https://github.com/NongfookZ/homebrew-paddy/releases/latest",
-  "notes": "หน้า Still ใหม่ ใช้ได้ทุกธีม + เมนู Album ใน Export Still, Marker แยกตาม Album และลบตามเมื่อ Still ถูกลบ"
+  "notes": "ปุ่ม Grab Still ใหม่ (ตาม Marker บน Timeline) และแก้การ์ดที่เสียบซ้ำขึ้นสีส้มในรายการการ์ดที่โหลดแล้ว"
 }
