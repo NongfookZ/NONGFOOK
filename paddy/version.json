@@ -1,5 +1,5 @@
 {
-  "version": "2.38.1",
+  "version": "2.39.0",
   "url": "https://github.com/NongfookZ/homebrew-paddy/releases/latest",
-  "notes": "แก้หน้าเช็ก Proxy ที่เลื่อน Playhead ไม่ได้ ลากหรือคลิกตรงไหนก็ไปตรงนั้นแล้ว"
+  "notes": "Sync Proxy เลือก Disk ได้ หน้าเช็ก Proxy มีปุ่มไปเฟรมนี้ใน DaVinci และปุ่มออก Report เป็น PDF"
 }
