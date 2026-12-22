@@ -1,5 +1,5 @@
 {
-  "version": "2.42.0",
+  "version": "2.44.0",
   "url": "https://github.com/NongfookZ/homebrew-paddy/releases/latest",
-  "notes": "การ์ดที่ขึ้น \"ต้องตรวจ\" Paddy ซ่อมให้เองได้แล้ว และ Export Still จากอัลบั้มเพิ่มเติมได้ชื่อไฟล์แยกชุด"
+  "notes": "แถบเมนูไม่ซ้อนกันแล้ว, Export Still ใส่ชื่อ Album ในชื่อไฟล์ได้ และเตือนเมื่อมีคลิปก๊อปไม่ครบ"
 }
