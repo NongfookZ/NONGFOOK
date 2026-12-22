@@ -1,5 +1,5 @@
 {
-  "version": "2.40.0",
+  "version": "2.42.0",
   "url": "https://github.com/NongfookZ/homebrew-paddy/releases/latest",
-  "notes": "ดิสก์ปลายทางที่จำไว้ ติ๊กให้ Eject อัตโนมัติเมื่อก๊อปเสร็จได้แล้ว"
+  "notes": "การ์ดที่ขึ้น \"ต้องตรวจ\" Paddy ซ่อมให้เองได้แล้ว และ Export Still จากอัลบั้มเพิ่มเติมได้ชื่อไฟล์แยกชุด"
 }
