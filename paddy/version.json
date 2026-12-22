@@ -1,5 +1,5 @@
 {
-  "version": "2.38.0",
+  "version": "2.38.1",
   "url": "https://github.com/NongfookZ/homebrew-paddy/releases/latest",
-  "notes": "หน้าเช็ก Proxy ใหม่ ดูและเทียบกับไฟล์ OG ได้ในโปรแกรม ตรวจอัตโนมัติให้ และพาลงส่วนเสริมถ้าเครื่องยังเปิดภาพ X-OCN ไม่ได้"
+  "notes": "แก้หน้าเช็ก Proxy ที่เลื่อน Playhead ไม่ได้ ลากหรือคลิกตรงไหนก็ไปตรงนั้นแล้ว"
 }
