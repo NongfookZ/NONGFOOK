@@ -1,5 +1,5 @@
 {
-  "version": "2.44.0",
+  "version": "2.49.0",
   "url": "https://github.com/NongfookZ/homebrew-paddy/releases/latest",
-  "notes": "แถบเมนูไม่ซ้อนกันแล้ว, Export Still ใส่ชื่อ Album ในชื่อไฟล์ได้ และเตือนเมื่อมีคลิปก๊อปไม่ครบ"
+  "notes": "Paddy โหลดการ์ดเองได้แล้ว (Beta) พร้อมตรวจ xxHash64, จัดลำดับขั้นตอนอัตโนมัติเองได้ และรองรับการ์ด ARRI แบบ HDE ผ่าน OffShoot"
 }
