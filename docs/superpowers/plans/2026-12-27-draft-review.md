@@ -63,6 +63,7 @@ expect(frameToTimecode(1800, 29.97, true)).toBe('00:01:00;02')
 - `GET|POST /api/jobs`, `PATCH /api/jobs/:id {linkOpen}`; job JSON `{id,title,shareToken,linkOpen,drafts:[{id,number,fps,durationSeconds,status}]}`
 - `POST /api/jobs/:id/drafts {fps,durationSeconds}` → `{draftId,partSize}`; `PUT /api/drafts/:id/parts/:n` → `{partNumber,etag}`; `POST /api/drafts/:id/complete {parts}`; `DELETE /api/drafts/:id` (also deletes the R2 object and comments)
 - `GET /api/r/:token` → `{title,drafts}` (ready only, newest first); `GET /api/r/:token/drafts/:id/video` with `Range` support
+- `GET /api/panel-token` (cookie only) → `{token}`, the connection code shown on the owner page
 - `share_token`: 128 random bits, base64url.
 
 - [ ] **Step 1:** Write failing tests: `owner routes reject a missing or wrong token (401)`; `second draft is number 2 and the share token is unchanged`; `uploading draft is absent from /api/r/:token`; `range request returns 206 with Content-Range`; `closed link returns 404 for page data and video`; `another job's draft id under this token returns 404`.
