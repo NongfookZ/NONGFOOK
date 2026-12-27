@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BlackmagicDesign>
+    <Plugin>
+        <Id>com.nongfook.draftreview</Id>
+        <Name>Draft Review</Name>
+        <Version>0.1.0</Version>
+        <Description>คอมเมนต์ของลูกค้าเป็น Marker ในไทม์ไลน์</Description>
+        <FilePath>main.cjs</FilePath>
+    </Plugin>
+</BlackmagicDesign>

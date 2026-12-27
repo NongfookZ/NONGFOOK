@@ -5,20 +5,23 @@
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>ตรวจงาน</title><link rel="stylesheet" href="/style.css">
 </head>
-<body>
-<main>
-<div class="row"><h1 id="title">กำลังโหลด…</h1><select id="drafts" hidden aria-label="เลือก Draft"></select></div>
+<body class="review">
+<header><h1 id="title">กำลังโหลด…</h1><select id="drafts" hidden aria-label="เลือก Draft"></select></header>
 <p id="message" class="error" role="alert"></p>
-<div id="app" hidden>
-  <video id="video" controls playsinline preload="metadata"></video>
-  <form id="form" class="card">
-    <input id="author" class="wide" placeholder="ชื่อของคุณ" maxlength="80" required>
-    <p class="dim">คอมเมนต์ที่ <span id="at" class="time">00:00</span> — หยุดคลิปตรงจุดที่อยากแก้แล้วพิมพ์</p>
-    <textarea id="body" rows="3" placeholder="อยากแก้อะไรตรงนี้" maxlength="2000" required></textarea>
-    <div class="row"><button class="primary">ส่งคอมเมนต์</button></div>
-  </form>
-  <ul id="comments"></ul>
-</div>
+<main id="app" hidden>
+  <section class="stage">
+    <video id="video" controls playsinline preload="metadata"></video>
+    <div id="track" aria-label="ตำแหน่งคอมเมนต์"><div id="played"></div></div>
+    <form id="form">
+      <p class="dim">คอมเมนต์ที่ <span id="at" class="time">00:00</span> — หยุดคลิปตรงจุดที่อยากแก้แล้วพิมพ์</p>
+      <textarea id="body" rows="2" placeholder="อยากแก้อะไรตรงนี้" maxlength="2000" required></textarea>
+      <div class="send"><input id="author" placeholder="ชื่อของคุณ" maxlength="80" required><button class="primary">ส่งคอมเมนต์</button></div>
+    </form>
+  </section>
+  <aside>
+    <h2>คอมเมนต์ <span id="count" class="dim"></span></h2>
+    <ul id="comments"></ul>
+  </aside>
 </main>
 <script type="module" src="/review.js"></script>
 </body>

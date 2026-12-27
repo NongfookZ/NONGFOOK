@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>Draft Review</title>
+  <style>
+    body { margin: 0; padding: 12px; background: #1c1d21; color: #e6e6e9; font: 13px/1.5 -apple-system, "Segoe UI", sans-serif; }
+    input, select, button, textarea { font: inherit; color: inherit; background: #2a2b31; border: 1px solid #44454d; border-radius: 6px; padding: 6px 8px; box-sizing: border-box; }
+    input, select, textarea { width: 100%; margin-bottom: 4px; }
+    button { cursor: pointer; }
+    button.primary { background: #3d6fe0; border-color: #3d6fe0; }
+    button:disabled { opacity: .5; cursor: default; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+    #draft + .row { margin: 8px 0 16px; }
+    #warning { background: #5a4514; padding: 8px; border-radius: 6px; margin-bottom: 8px; }
+    #status { color: #9a9ba3; margin-bottom: 20px; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { border-top: 1px solid #34353c; padding: 14px 0; }
+    li.done .body { opacity: .5; }
+    .time { color: #7ea6ff; cursor: pointer; margin-right: 8px; font-variant-numeric: tabular-nums; }
+    .body { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .answer { margin-left: 16px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <form id="setup" hidden>
+    <input id="baseUrl" placeholder="ที่อยู่เว็บ เช่น https://review.example.com" required>
+    <input id="token" type="password" placeholder="รหัสเชื่อมต่อจากหน้าเจ้าของงาน">
+    <input id="author" placeholder="ชื่อที่ลูกค้าเห็นตอนตอบ">
+    <button class="primary">เชื่อมต่อ</button>
+  </form>
+  <div id="main" hidden>
+    <select id="job"></select>
+    <select id="draft"></select>
+    <div class="row">
+      <button id="toggle" class="primary">เริ่มซิงก์</button>
+      <button id="copy">คัดลอกลิงก์ลูกค้า</button>
+      <button id="remove">ลบ Marker ของ draft นี้</button>
+      <button id="change">ตั้งค่า</button>
+    </div>
+    <div id="warning" hidden></div>
+    <div id="status"></div>
+    <ul id="comments"></ul>
+  </div>
+  <p id="error"></p>
+  <script src="renderer.js"></script>
+</body>
+</html>
