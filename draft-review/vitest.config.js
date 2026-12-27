@@ -8,9 +8,7 @@ export default defineConfig(async () => ({
       miniflare: {
         bindings: {
           TEST_MIGRATIONS: await readD1Migrations('./migrations'),
-          OWNER_PASSWORD: 'test-password',
-          SESSION_SECRET: 'test-session-secret',
-          PANEL_TOKEN: 'test-panel-token',
+          SETUP_CODE: 'test-setup-code',
         },
       },
     }),

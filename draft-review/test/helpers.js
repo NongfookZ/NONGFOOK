@@ -1,6 +1,6 @@
 import { exports } from 'cloudflare:workers'
 
-export const OWNER = { Authorization: 'Bearer test-panel-token' }
+export const OWNER = { Cookie: 's=test-owner-session' }
 
 export async function call(method, path, { body, headers = {} } = {}) {
   const raw = body instanceof Uint8Array

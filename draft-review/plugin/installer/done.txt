@@ -1,0 +1,4 @@
+ติดตั้งแล้ว
+
+1. เซฟงาน แล้วปิดเปิด DaVinci Resolve ใหม่
+2. เปิดเมนู Workspace > Workflow Integrations > Draft Review

@@ -3,10 +3,12 @@ const POLL = 15000
 const STATUS = {
   ok: 'ซิงก์อยู่',
   offline: 'ต่อเซิร์ฟเวอร์ไม่ได้ Marker เดิมยังอยู่ครบ กำลังลองใหม่',
+  'signed-out': 'แผงนี้ถูกยกเลิกการเชื่อมต่อแล้ว กดตั้งค่าเพื่อเชื่อมต่อใหม่',
   'wrong-timeline': 'หยุดพัก: เปิดไทม์ไลน์อื่นอยู่',
 }
 let jobs = []
 let state = { syncing: false, comments: [] }
+let active = null // the comment whose reply box is open
 
 const el = (tag, className, text) => {
   const node = document.createElement(tag)
@@ -29,18 +31,26 @@ async function act(name, ...args) {
   draw()
 }
 
+const initial = name =>
+  [...name.replace(/^คุณ/, '')].find(ch => /[\p{L}\p{N}]/u.test(ch) && !/[เแโใไ]/.test(ch)) || '?'
+
+// Clicking a comment moves the playhead there and opens its reply box.
 function commentItem(c, replies) {
-  const item = el('li', c.resolved ? 'done' : '')
-  const head = el('div', 'row')
-  const time = el('span', 'time', c.time)
-  time.onclick = () => run(() => act('seek', c.id))
+  const item = el('li', [c.resolved && 'done', c.id === active && 'active'].filter(Boolean).join(' '))
+  item.dataset.initial = initial(c.author)
+  item.onclick = event => {
+    if (event.target.closest('input, label')) return
+    active = c.id
+    run(() => act('seek', c.id))
+  }
+  const head = el('div', 'head')
   const tick = el('input', '')
   tick.type = 'checkbox'
   tick.checked = c.resolved
-  tick.style.width = 'auto'
-  tick.title = 'แก้แล้ว'
   tick.onchange = () => run(() => act('setResolved', c.id, tick.checked))
-  head.append(tick, time, el('strong', '', c.author))
+  const label = el('label', '')
+  label.append(tick, 'แก้แล้ว')
+  head.append(el('span', 'time', c.time), el('strong', '', c.author), label)
   const answer = el('input', '')
   answer.placeholder = 'ตอบกลับ แล้วกด Enter'
   answer.dataset.id = c.id
@@ -68,6 +78,7 @@ function draw() {
   $('toggle').disabled = $('copy').disabled = $('remove').disabled = !$('draft').value
   $('warning').hidden = !state.warning
   $('warning').textContent = state.warning || ''
+  $('status').className = state.syncing && state.status === 'ok' ? 'live' : ''
   $('status').textContent = [
     state.timelineName ? `ไทม์ไลน์: ${state.timelineName}` : 'ยังไม่ได้เปิดไทม์ไลน์',
     state.syncing ? STATUS[state.status] : '',
@@ -79,6 +90,7 @@ function draw() {
   const focused = document.activeElement?.dataset?.id
   const roots = state.comments.filter(c => !c.parentId)
   $('comments').replaceChildren(...roots.map(c => commentItem(c, state.comments.filter(r => r.parentId === c.id))))
+  if (!roots.length) $('comments').append(el('li', 'empty', $('draft').value ? 'ยังไม่มีคอมเมนต์' : 'เลือกงานและ draft เพื่อดูคอมเมนต์'))
   for (const input of $('comments').querySelectorAll('input[data-id]')) {
     input.value = typed.get(input.dataset.id) || ''
     if (input.dataset.id === focused) input.focus()
@@ -96,26 +108,33 @@ async function loadJobs() {
   draw()
 }
 
-function show(setup) {
-  $('setup').hidden = !setup
-  $('main').hidden = setup
-}
-
-async function connect(values) {
-  await window.panel('connect', values)
-  $('token').value = ''
-  show(false)
-  await loadJobs()
+function show(view) {
+  for (const id of ['setup', 'waiting', 'main']) $(id).hidden = id !== view
 }
 
 $('setup').onsubmit = e => {
   e.preventDefault()
-  run(() => connect({ baseUrl: $('baseUrl').value.trim(), token: $('token').value.trim(), author: $('author').value.trim() }))
+  run(async () => {
+    $('code').textContent = await window.panel('beginConnect', $('baseUrl').value.trim())
+    show('waiting')
+    try {
+      if (!await window.panel('finishConnect')) return
+    } catch (error) {
+      show('setup')
+      throw error
+    }
+    show('main')
+    await loadJobs()
+  })
 }
+$('cancel').onclick = () => run(async () => {
+  await window.panel('cancelConnect')
+  show('setup')
+})
 $('change').onclick = () => run(async () => {
   await window.panel('stop')
   state = { syncing: false, comments: [] }
-  show(true)
+  show('setup')
 })
 $('job').onchange = () => run(async () => {
   await window.panel('stop')
@@ -145,14 +164,13 @@ setInterval(() => { if (state.syncing) run(() => act('tick')) }, POLL)
 run(async () => {
   const saved = await window.panel('settings')
   $('baseUrl').value = saved.baseUrl
-  $('author').value = saved.author
-  if (saved.saved) {
-    try {
-      return await connect({ baseUrl: saved.baseUrl, author: saved.author })
-    } catch (error) {
-      show(true)
-      throw error
-    }
+  if (!saved.saved) return show('setup')
+  try {
+    await window.panel('reconnect')
+    show('main')
+    await loadJobs()
+  } catch (error) {
+    show('setup')
+    throw error.message === 'not logged in' ? new Error('แผงนี้ถูกยกเลิกการเชื่อมต่อแล้ว กดเชื่อมต่อใหม่') : error
   }
-  show(true)
 })

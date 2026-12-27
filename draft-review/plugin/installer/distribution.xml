@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="1">
+    <title>Draft Review</title>
+    <welcome file="welcome.txt"/>
+    <conclusion file="done.txt"/>
+    <options customize="never" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+    <domains enable_localSystem="true"/>
+    <choices-outline><line choice="panel"/></choices-outline>
+    <choice id="panel"><pkg-ref id="com.nongfook.draftreview"/></choice>
+    <pkg-ref id="com.nongfook.draftreview">panel.pkg</pkg-ref>
+</installer-gui-script>

@@ -7,16 +7,6 @@ test('owner routes reject a missing or wrong token', async () => {
   expect((await call('GET', '/api/jobs', { headers: { Authorization: 'Bearer nope' } })).status).toBe(401)
 })
 
-test('password login gives a cookie that works, a wrong password does not', async () => {
-  expect((await call('POST', '/api/login', { body: { password: 'x' } })).status).toBe(401)
-  const res = await call('POST', '/api/login', { body: { password: 'test-password' } })
-  const cookie = res.headers.get('Set-Cookie').split(';')[0]
-  expect((await call('GET', '/api/jobs', { headers: { Cookie: cookie } })).status).toBe(200)
-  const token = await call('GET', '/api/panel-token', { headers: { Cookie: cookie } })
-  expect(await token.json()).toEqual({ token: 'test-panel-token' })
-  expect((await call('GET', '/api/panel-token', { headers: { Cookie: cookie + 'x' } })).status).toBe(401)
-})
-
 test('second draft is number 2 and the share token is unchanged', async () => {
   const job = await newJob()
   await newDraft(job.id)
@@ -76,7 +66,7 @@ test('unsupported frame rate is refused', async () => {
 
 test('the client link and the home page serve their pages', async () => {
   const review = await call('GET', '/r/abc')
-  expect(await review.text()).toContain('id="video"')
+  expect(await review.text()).toContain('id="viewer"')
   expect(await (await call('GET', '/')).text()).toContain('id="login"')
 })
 
@@ -98,4 +88,26 @@ test('a half-finished draft can be deleted even if its upload is gone, clip incl
   await env.DB.prepare("UPDATE drafts SET status = 'uploading', upload_id = 'gone' WHERE id = ?").bind(id).run()
   expect((await owner('DELETE', `/api/drafts/${id}`)).status).toBe(200)
   expect(await env.CLIPS.head(`${job.id}/${id}.mp4`)).toBeNull()
+})
+
+test('the owner can play a clip while the client link is closed; others cannot', async () => {
+  const job = await newJob()
+  const id = await newDraft(job.id)
+  await owner('PATCH', `/api/jobs/${job.id}`, { linkOpen: false })
+  const res = await call('GET', `/api/drafts/${id}/video`, { headers: { ...OWNER, Range: 'bytes=0-0' } })
+  expect(res.status).toBe(206)
+  await res.arrayBuffer()
+  expect((await call('GET', `/api/drafts/${id}/video`)).status).toBe(401)
+})
+
+test('the job list counts comments and how many are still open, without replies', async () => {
+  const job = await newJob()
+  const id = await newDraft(job.id)
+  const say = async body => (await owner('POST', `/api/drafts/${id}/comments`, body)).json()
+  const first = await say({ frame: 1, author: 'a', body: 'x' })
+  await say({ frame: 2, author: 'a', body: 'y' })
+  await say({ parentId: first.id, author: 'b', body: 'z' })
+  await owner('PATCH', `/api/comments/${first.id}`, { resolved: true })
+  const jobs = await (await owner('GET', '/api/jobs')).json()
+  expect(jobs.find(j => j.id === job.id).drafts[0]).toMatchObject({ commentCount: 2, openCount: 1 })
 })

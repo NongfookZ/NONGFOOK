@@ -5,23 +5,69 @@
 <title>ส่งงานตรวจ · หลังบ้าน</title><link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<main>
-<h1>ส่งงานตรวจ</h1>
-<p id="message" class="error" role="alert"></p>
-<form id="login" class="card" hidden>
-  <div class="row"><input id="password" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" required>
-  <button class="primary">เข้าสู่ระบบ</button></div>
+<header class="top" id="library-top" hidden>
+  <h1>งานทั้งหมด</h1>
+  <button id="open-connect" type="button">เชื่อมต่อ Resolve</button>
+  <button id="add-job" type="button" class="primary">สร้างงาน</button>
+  <details class="menu"><summary id="my-name"></summary><div>
+    <button id="open-people" type="button" hidden>ผู้ใช้งาน</button>
+    <button id="logout" type="button">ออกจากระบบ</button>
+  </div></details>
+</header>
+<header class="top" id="job-top" hidden>
+  <a href="#" class="back" aria-label="กลับไปงานทั้งหมด">←</a>
+  <h1 id="job-title"></h1>
+  <select id="drafts" aria-label="เลือก Draft"></select>
+  <button id="add-draft" type="button">อัป Draft ใหม่</button>
+  <button id="copy-link" type="button" class="primary">คัดลอกลิงก์ลูกค้า</button>
+  <details class="menu"><summary aria-label="ตัวเลือกเพิ่ม">⋯</summary><div>
+    <button id="toggle-link" type="button"></button>
+    <button id="delete-draft" type="button" class="danger">ลบ Draft นี้</button>
+  </div></details>
+</header>
+<p id="message" class="notice" role="alert"></p>
+<form id="login" hidden>
+  <h1>ส่งงานตรวจ</h1>
+  <p class="dim"></p>
+  <input name="code" type="password" placeholder="รหัสตั้งค่าระบบ" aria-label="รหัสตั้งค่าระบบ" autocomplete="off">
+  <input name="name" placeholder="ชื่อที่ลูกค้าเห็น" aria-label="ชื่อที่ลูกค้าเห็น" maxlength="80" autocomplete="name">
+  <input name="username" placeholder="ชื่อผู้ใช้หรืออีเมล" aria-label="ชื่อผู้ใช้หรืออีเมล" maxlength="60" autocapitalize="none" autocomplete="username">
+  <input name="password" type="password" placeholder="รหัสผ่าน" aria-label="รหัสผ่าน" maxlength="200" required>
+  <button class="primary"></button>
 </form>
-<div id="app" hidden>
-  <form id="new-job" class="row"><input id="title" placeholder="ชื่องานใหม่" maxlength="200" required><button class="primary">สร้างงาน</button></form>
-  <div class="card">
-    <h2>รหัสเชื่อมต่อแผงใน Resolve</h2>
-    <p class="dim">ใช้วางในแผงครั้งแรก อย่าส่งให้ลูกค้า</p>
-    <button id="copy-code" type="button">คัดลอกรหัส</button>
-  </div>
-  <div id="jobs"></div>
-</div>
-</main>
+<main id="library" hidden></main>
+<main id="viewer" hidden></main>
+<div id="no-clip" class="empty-page" hidden><p>งานนี้ยังไม่มีคลิป</p><button type="button" class="primary">อัป Draft แรก</button></div>
+<dialog id="job-dialog"><form>
+  <h2>สร้างงาน</h2>
+  <input name="title" placeholder="ชื่องาน" aria-label="ชื่องาน" maxlength="200" required>
+  <div class="row"><button class="primary">สร้าง</button><button type="button" class="cancel">ยกเลิก</button></div>
+</form></dialog>
+<dialog id="draft-dialog"><form>
+  <h2>อัป Draft ใหม่</h2>
+  <label>ไฟล์ MP4 (H.264)<input name="file" type="file" accept="video/mp4" required></label>
+  <label>เฟรมเรตของไทม์ไลน์<select name="fps"></select></label>
+  <div class="row"><button class="primary">อัปโหลด</button><button type="button" class="cancel">ยกเลิก</button></div>
+</form></dialog>
+<dialog id="connect-dialog"><form>
+  <h2>เชื่อมต่อ DaVinci Resolve</h2>
+  <div id="connect-steps"><ol>
+    <li><a href="/downloads/DraftReview.pkg" download>โหลดตัวติดตั้งสำหรับ Mac</a> แล้วดับเบิลคลิกเพื่อติดตั้ง (ต้องเป็น Resolve Studio)</li>
+    <li>ปิดแล้วเปิด Resolve ใหม่ เข้าเมนู Workspace &gt; Workflow Integrations &gt; Draft Review</li>
+    <li>กด “เชื่อมต่อ” ในแผง หน้านี้จะเด้งขึ้นมาให้กดอนุญาต</li>
+  </ol></div>
+  <label>รหัสที่แผงแสดง<input name="code" class="code" placeholder="XXXX-XXXX" maxlength="9" autocomplete="off" autocapitalize="characters" required></label>
+  <p class="dim">อนุญาตเฉพาะเมื่อรหัสตรงกับในแผงบนเครื่องของคุณ แผงจะเห็นงานและคอมเมนต์ทั้งหมดในบัญชีนี้</p>
+  <div class="row"><button class="primary">อนุญาต</button><button type="button" class="cancel">ปิด</button></div>
+  <div id="panels"></div>
+</form></dialog>
+<dialog id="people-dialog"><form>
+  <h2>ผู้ใช้งาน</h2>
+  <ul id="people"></ul>
+  <div class="row"><button class="primary">คัดลอกลิงก์เชิญ</button><button type="button" class="cancel">ปิด</button></div>
+  <p class="dim">ลิงก์เชิญใช้ได้ 1 คน ภายใน 7 วัน แต่ละคนเห็นเฉพาะงานของตัวเอง</p>
+</form></dialog>
+<div id="progress" role="status" hidden><span></span><progress max="1"></progress></div>
 <script type="module" src="/admin.js"></script>
 </body>
 </html>

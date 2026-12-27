@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createApi } from '../lib/api.js'
+import { createApi, waitForKey } from '../lib/api.js'
 import { createPanel } from '../lib/panel.js'
 
 const reply = (status, body) => new Response(JSON.stringify(body), { status })
@@ -129,4 +129,34 @@ test('the share link comes from the chosen job', async () => {
   const { panel } = setup()
   await panel.select('j', 'd1')
   assert.equal(panel.link('https://x.dev/'), 'https://x.dev/r/S')
+})
+
+test('connecting waits until the browser allows it, through network trouble', async () => {
+  const answers = [[202, { waiting: true }], null, [200, { token: 'K', name: 'นัท' }]]
+  const seen = []
+  const fetch = async (url, o) => {
+    seen.push([url, o.headers.Authorization])
+    const next = answers.shift()
+    if (!next) throw new Error('net')
+    return reply(...next)
+  }
+  const got = await waitForKey({ api: createApi({ baseUrl: 'https://x.dev', fetch }), secret: 's', cancelled: () => false, wait: async () => {} })
+  assert.deepEqual(got, { token: 'K', name: 'นัท' })
+  assert.equal(seen[0][1], undefined)
+})
+
+test('connecting stops when cancelled or when the code has expired', async () => {
+  const api = (status, body) => createApi({ baseUrl: 'https://x.dev', fetch: async () => reply(status, body) })
+  const wait = async () => {}
+  assert.equal(await waitForKey({ api: api(202, {}), secret: 's', cancelled: () => true, wait }), null)
+  await assert.rejects(waitForKey({ api: api(404, { error: 'code not valid' }), secret: 's', cancelled: () => false, wait }), /หมดอายุ/)
+})
+
+test('a removed panel says so and keeps its markers', async () => {
+  const { panel, world, api } = setup()
+  await panel.select('j', 'd1')
+  await panel.start(false)
+  api.comments = async () => { throw Object.assign(new Error('not logged in'), { status: 401 }) }
+  assert.equal((await panel.tick()).status, 'signed-out')
+  assert.deepEqual(Object.keys(world.markers), ['1500'])
 })

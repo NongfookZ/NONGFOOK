@@ -72,15 +72,23 @@ export function createPanel({ resolve, api }) {
       return
     }
     warning = checkMatch(chosen.draft, open)
+    let signedOut = false
     const result = await syncOnce({
-      fetchComments: async () => (comments = await api.comments(chosen.draft.id)),
+      fetchComments: async () => {
+        try {
+          return (comments = await api.comments(chosen.draft.id))
+        } catch (error) {
+          signedOut = error.status === 401
+          throw error
+        }
+      },
       timeline: open.timeline,
       getCurrentTimelineId: async () => (await current())?.id,
       boundTimelineId: boundId,
       draftId: chosen.draft.id,
       lengthFrames: open.endFrame - open.startFrame,
     })
-    status = result.status
+    status = signedOut ? 'signed-out' : result.status
     failed = result.failed
   }
 

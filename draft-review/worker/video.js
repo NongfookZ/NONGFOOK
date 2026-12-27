@@ -1,5 +1,5 @@
 import { fail } from './http.js'
-import { sharedDraft } from './jobs.js'
+import { ownDraft, sharedDraft } from './jobs.js'
 
 // Returns { offset, length } for one "bytes=" range, or null if it cannot be served.
 function parseRange(header, size) {
@@ -11,7 +11,17 @@ function parseRange(header, size) {
 }
 
 export async function video(request, env, token, draftId) {
-  const draft = await sharedDraft(env, token, draftId)
+  return serve(request, env, await sharedDraft(env, token, draftId))
+}
+
+// Works while the client link is closed too.
+export async function ownerVideo(request, env, user, draftId) {
+  const draft = await ownDraft(env, user, draftId)
+  if (draft.status !== 'ready') fail(404, 'not found')
+  return serve(request, env, draft)
+}
+
+async function serve(request, env, draft) {
   const head = await env.CLIPS.head(draft.r2_key) || fail(404, 'not found')
   const headers = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, no-store' }
   const wanted = request.headers.get('Range')

@@ -1,0 +1,11 @@
+#!/bin/sh
+# ใช้ตัวเชื่อมจาก Resolve ในเครื่องนั้นเอง จึงตรงรุ่น และไม่ต้องแจกไฟล์ของ Blackmagic
+base="/Library/Application Support/Blackmagic Design/DaVinci Resolve"
+node="$base/Developer/Workflow Integrations/Examples/SamplePlugin/WorkflowIntegration.node"
+dest="$base/Workflow Integration Plugins/com.nongfook.draftreview"
+if [ ! -f "$node" ]; then
+  echo "ไม่พบ DaVinci Resolve Studio ในเครื่องนี้"
+  rm -rf "$dest"
+  exit 1
+fi
+cp "$node" "$dest/" && echo "ติดตั้งแล้ว ปิดแล้วเปิด Resolve ใหม่"

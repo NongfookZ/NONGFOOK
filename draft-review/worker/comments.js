@@ -1,5 +1,5 @@
 import { json, fail, readJson } from './http.js'
-import { sharedDraft } from './jobs.js'
+import { ownDraft, sharedDraft } from './jobs.js'
 
 const commentJson = c => ({
   id: c.id, parentId: c.parent_id, frame: c.frame, author: c.author,
@@ -35,8 +35,7 @@ async function insert(env, draft, { parentId = null, frame, author, body }) {
   return json(commentJson(row), 201)
 }
 
-const ownerDraft = async (env, id) =>
-  await env.DB.prepare('SELECT * FROM drafts WHERE id = ?').bind(id).first() || fail(404, 'not found')
+const OWN = 'draft_id IN (SELECT d.id FROM drafts d JOIN jobs j ON j.id = d.job_id WHERE j.owner_id = ?)'
 
 export async function clientList(request, env, token, draftId) {
   return list(env, (await sharedDraft(env, token, draftId)).id)
@@ -48,12 +47,12 @@ export async function clientCreate(request, env, token, draftId) {
   return insert(env, draft, { frame, author, body })
 }
 
-export async function ownerList(request, env, draftId) {
-  return list(env, (await ownerDraft(env, draftId)).id)
+export async function ownerList(request, env, user, draftId) {
+  return list(env, (await ownDraft(env, user, draftId)).id)
 }
 
-export async function ownerCreate(request, env, draftId) {
-  const draft = await ownerDraft(env, draftId)
+export async function ownerCreate(request, env, user, draftId) {
+  const draft = await ownDraft(env, user, draftId)
   const { parentId = null, frame, author, body } = await readJson(request)
   if (parentId === null) return insert(env, draft, { frame, author, body })
   const parent = await env.DB.prepare('SELECT * FROM comments WHERE id = ? AND draft_id = ? AND parent_id IS NULL')
@@ -61,15 +60,16 @@ export async function ownerCreate(request, env, draftId) {
   return insert(env, draft, { parentId: parent.id, frame: parent.frame, author, body })
 }
 
-export async function resolveComment(request, env, id) {
+export async function resolveComment(request, env, user, id) {
   const { resolved } = await readJson(request)
   if (typeof resolved !== 'boolean') fail(400, 'resolved required')
-  const { meta } = await env.DB.prepare('UPDATE comments SET resolved = ? WHERE id = ?').bind(+resolved, id).run()
+  const { meta } = await env.DB.prepare(`UPDATE comments SET resolved = ? WHERE id = ? AND ${OWN}`).bind(+resolved, id, user.id).run()
   if (!meta.changes) fail(404, 'not found')
   return json({ ok: true })
 }
 
-export async function deleteComment(request, env, id) {
+export async function deleteComment(request, env, user, id) {
+  await env.DB.prepare(`SELECT 1 FROM comments WHERE id = ? AND ${OWN}`).bind(id, user.id).first() || fail(404, 'not found')
   await env.DB.batch([
     env.DB.prepare('DELETE FROM comments WHERE parent_id = ?').bind(id),
     env.DB.prepare('DELETE FROM comments WHERE id = ?').bind(id),

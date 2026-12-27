@@ -1,5 +1,5 @@
-// Electron main process: owns Resolve, the connection code and all HTTP.
-const { app, BrowserWindow, ipcMain, clipboard } = require('electron')
+// Electron main process: owns Resolve, the panel's key and all HTTP.
+const { app, BrowserWindow, ipcMain, clipboard, shell } = require('electron')
 const fs = require('node:fs')
 const path = require('node:path')
 const WorkflowIntegration = require('./WorkflowIntegration.node')
@@ -15,6 +15,10 @@ const readSettings = () => {
   }
 }
 
+// The web address the installer was built for.
+const builtFor = () => JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8')).baseUrl
+
+let waiting = null // the connection being allowed in the browser
 let panel = null
 let settings = {}
 
@@ -31,17 +35,34 @@ async function connect({ baseUrl, token, author }) {
 }
 
 const actions = {
-  // The code is never sent back to the page.
-  settings: () => ({ baseUrl: settings.baseUrl || '', author: settings.author || '', saved: !!settings.token }),
-  async connect({ baseUrl, token, author }) {
-    await connect({ baseUrl, token: token || settings.token, author })
-    fs.writeFileSync(settingsFile(), JSON.stringify(settings), { mode: 0o600 })
+  // The key is never sent to the page.
+  settings: () => ({ baseUrl: settings.baseUrl || builtFor(), saved: !!settings.token }),
+  reconnect: () => connect(settings),
+  // Opens the browser, where the person allows the code this returns.
+  async beginConnect(baseUrl) {
+    const { createApi } = await import('./lib/api.js')
+    const api = createApi({ baseUrl })
+    const { secret, code } = await api.connect()
+    waiting = { api, secret, baseUrl }
+    await shell.openExternal(`${new URL(baseUrl).origin}/#connect=${code}`)
+    return code
   },
+  async finishConnect() {
+    const mine = waiting
+    const { waitForKey } = await import('./lib/api.js')
+    const key = await waitForKey({ api: mine.api, secret: mine.secret, cancelled: () => waiting !== mine })
+    if (!key) return false
+    waiting = null
+    await connect({ baseUrl: mine.baseUrl, token: key.token, author: key.name })
+    fs.writeFileSync(settingsFile(), JSON.stringify(settings), { mode: 0o600 })
+    return true
+  },
+  cancelConnect: () => { waiting = null },
   jobs: () => panel.jobs(),
   select: (jobId, draftId) => panel.select(jobId, draftId),
   start: confirmed => panel.start(confirmed),
   tick: () => panel.tick(),
-  stop: () => panel.stop(),
+  stop: () => panel?.stop(),
   seek: id => panel.seek(id),
   setResolved: (id, resolved) => panel.setResolved(id, resolved),
   reply: (parentId, body) => panel.reply(parentId, body, settings.author || 'ทีมตัดต่อ'),
@@ -55,7 +76,7 @@ app.whenReady().then(() => {
     // Errors go back as data, so the page gets the message without Electron's wrapping.
     try {
       if (!Object.hasOwn(actions, name)) throw new Error('unknown action')
-      if (!panel && !['settings', 'connect'].includes(name)) throw new Error('ยังไม่ได้เชื่อมต่อ')
+      if (!panel && !['settings', 'reconnect', 'beginConnect', 'finishConnect', 'cancelConnect', 'stop'].includes(name)) throw new Error('ยังไม่ได้เชื่อมต่อ')
       return { value: await actions[name](...args) }
     } catch (error) {
       return { error: error.message }

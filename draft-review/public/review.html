@@ -5,24 +5,10 @@
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>ตรวจงาน</title><link rel="stylesheet" href="/style.css">
 </head>
-<body class="review">
-<header><h1 id="title">กำลังโหลด…</h1><select id="drafts" hidden aria-label="เลือก Draft"></select></header>
-<p id="message" class="error" role="alert"></p>
-<main id="app" hidden>
-  <section class="stage">
-    <video id="video" controls playsinline preload="metadata"></video>
-    <div id="track" aria-label="ตำแหน่งคอมเมนต์"><div id="played"></div></div>
-    <form id="form">
-      <p class="dim">คอมเมนต์ที่ <span id="at" class="time">00:00</span> — หยุดคลิปตรงจุดที่อยากแก้แล้วพิมพ์</p>
-      <textarea id="body" rows="2" placeholder="อยากแก้อะไรตรงนี้" maxlength="2000" required></textarea>
-      <div class="send"><input id="author" placeholder="ชื่อของคุณ" maxlength="80" required><button class="primary">ส่งคอมเมนต์</button></div>
-    </form>
-  </section>
-  <aside>
-    <h2>คอมเมนต์ <span id="count" class="dim"></span></h2>
-    <ul id="comments"></ul>
-  </aside>
-</main>
+<body>
+<header class="top"><h1 id="title">กำลังโหลด…</h1><select id="drafts" hidden aria-label="เลือก Draft"></select></header>
+<p id="message" class="notice" role="alert"></p>
+<main id="viewer" hidden></main>
 <script type="module" src="/review.js"></script>
 </body>
 </html>

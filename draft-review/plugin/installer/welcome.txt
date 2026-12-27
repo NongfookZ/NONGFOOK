@@ -1,0 +1,4 @@
+แผง Draft Review สำหรับ DaVinci Resolve Studio
+
+ให้คอมเมนต์จากเว็บขึ้นเป็น Marker ในไทม์ไลน์
+ต้องติดตั้ง DaVinci Resolve Studio ไว้ก่อน (รุ่นฟรีใช้แผงนี้ไม่ได้)

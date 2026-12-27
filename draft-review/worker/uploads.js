@@ -1,18 +1,16 @@
 import { json, fail, readJson } from './http.js'
+import { ownDraft } from './jobs.js'
 
 export const PART_SIZE = 50 * 1024 * 1024
 const RATES = [23.976, 24, 25, 29.97, 30, 50, 59.94, 60]
 
-const findDraft = async (env, id) =>
-  await env.DB.prepare('SELECT * FROM drafts WHERE id = ?').bind(id).first() || fail(404, 'not found')
-
 const upload = (env, draft) => env.CLIPS.resumeMultipartUpload(draft.r2_key, draft.upload_id)
 
-export async function createDraft(request, env, jobId) {
+export async function createDraft(request, env, user, jobId) {
   const { fps, durationSeconds } = await readJson(request)
   if (!RATES.includes(fps)) fail(400, 'unsupported frame rate')
   if (!(Number.isFinite(durationSeconds) && durationSeconds > 0)) fail(400, 'duration required')
-  if (!await env.DB.prepare('SELECT 1 FROM jobs WHERE id = ?').bind(jobId).first()) fail(404, 'not found')
+  if (!await env.DB.prepare('SELECT 1 FROM jobs WHERE id = ? AND owner_id = ?').bind(jobId, user.id).first()) fail(404, 'not found')
   const id = crypto.randomUUID()
   const key = `${jobId}/${id}.mp4`
   const { uploadId } = await env.CLIPS.createMultipartUpload(key, { httpMetadata: { contentType: 'video/mp4' } })
@@ -23,16 +21,16 @@ export async function createDraft(request, env, jobId) {
   return json({ draftId: id, partSize: PART_SIZE }, 201)
 }
 
-export async function uploadPart(request, env, id, number) {
-  const draft = await findDraft(env, id)
+export async function uploadPart(request, env, user, id, number) {
+  const draft = await ownDraft(env, user, id)
   if (draft.status !== 'uploading') fail(409, 'already uploaded')
   // Buffered because R2 needs a known length; parts are at most PART_SIZE.
   const part = await upload(env, draft).uploadPart(Number(number), await request.arrayBuffer())
   return json({ partNumber: part.partNumber, etag: part.etag })
 }
 
-export async function completeDraft(request, env, id) {
-  const draft = await findDraft(env, id)
+export async function completeDraft(request, env, user, id) {
+  const draft = await ownDraft(env, user, id)
   const { parts } = await readJson(request)
   if (draft.status === 'ready') return json({ ok: true }) // the first reply was lost
   if (!Array.isArray(parts) || !parts.length) fail(400, 'parts required')
@@ -46,8 +44,8 @@ export async function completeDraft(request, env, id) {
   return json({ ok: true })
 }
 
-export async function deleteDraft(request, env, id) {
-  const draft = await findDraft(env, id)
+export async function deleteDraft(request, env, user, id) {
+  const draft = await ownDraft(env, user, id)
   if (draft.status === 'uploading') await upload(env, draft).abort().catch(() => {})
   await env.CLIPS.delete(draft.r2_key)
   await env.DB.batch([
