@@ -1,0 +1,16 @@
+{
+  "name": "draft-review",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run && node --test plugin/test/",
+    "dev": "wrangler d1 migrations apply DB --local && wrangler dev"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.23.0",
+    "@vitest/runner": "~4.1.0",
+    "@vitest/snapshot": "~4.1.0",
+    "vitest": "~4.1.0",
+    "wrangler": "^4.177.0"
+  }
+}

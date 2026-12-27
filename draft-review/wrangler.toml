@@ -1,0 +1,16 @@
+name = "draft-review"
+main = "worker/index.js"
+compatibility_date = "2026-08-01"
+
+[assets]
+directory = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "draft-review"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "CLIPS"
+bucket_name = "draft-review-clips"
