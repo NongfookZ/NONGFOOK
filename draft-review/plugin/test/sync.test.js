@@ -131,3 +131,52 @@ test('a marker Resolve refuses is reported, not hidden', async () => {
   tl.AddMarker = async () => false
   assert.deepEqual(await run(tl, [c('a', 10)]), { status: 'ok', added: 0, removed: 0, failed: 1 })
 })
+
+// Resolve moves markers along with the picture on a ripple edit.
+const ripple = (tl, from, to) => { tl.markers[to] = tl.markers[from]; delete tl.markers[from]; tl.writes.length = 0 }
+
+test('a marker moved by a ripple edit stays where it is', async () => {
+  const tl = fakeTimeline()
+  await run(tl, [c('a', 1500)])
+  ripple(tl, 1500, 501)
+  assert.deepEqual(await run(tl, [c('a', 1500)]), { status: 'ok', added: 0, removed: 0, failed: 0 })
+  assert.deepEqual(tl.writes, [])
+})
+
+test('a moved marker is updated where it now is', async () => {
+  const tl = fakeTimeline()
+  await run(tl, [c('a', 1500)])
+  ripple(tl, 1500, 501)
+  await run(tl, [c('a', 1500, { resolved: true })])
+  assert.deepEqual(Object.keys(tl.markers), ['501'])
+  assert.equal(tl.markers[501].color, 'Green')
+})
+
+test('a new comment on the same clip frame joins the moved marker', async () => {
+  const tl = fakeTimeline()
+  await run(tl, [c('a', 1500)])
+  ripple(tl, 1500, 501)
+  await run(tl, [c('a', 1500), c('b', 1500, { createdAt: 2 })])
+  assert.deepEqual(Object.keys(tl.markers), ['501'])
+  assert.equal(tl.markers[501].customData, 'dr:d1:a,b')
+})
+
+test('deleting comments of a moved marker rewrites it in place, then removes it', async () => {
+  const tl = fakeTimeline()
+  await run(tl, [c('a', 1500), c('b', 1500, { createdAt: 2 })])
+  ripple(tl, 1500, 501)
+  await run(tl, [c('b', 1500, { createdAt: 2 })])
+  assert.deepEqual(Object.keys(tl.markers), ['501'])
+  assert.equal(tl.markers[501].customData, 'dr:d1:b')
+  await run(tl, [])
+  assert.deepEqual(Object.keys(tl.markers), [])
+})
+
+test('a new comment whose frame now holds a moved marker goes to the next frame', async () => {
+  const tl = fakeTimeline()
+  await run(tl, [c('a', 1500)])
+  ripple(tl, 1500, 501)
+  await run(tl, [c('a', 1500), c('n', 501)])
+  assert.equal(tl.markers[501].customData, 'dr:d1:a')
+  assert.equal(tl.markers[502].customData, 'dr:d1:n')
+})

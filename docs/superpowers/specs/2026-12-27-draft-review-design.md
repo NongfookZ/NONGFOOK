@@ -36,7 +36,10 @@ Marker in the wrong place, duplicate markers, or the panel touching the editor's
 - Comments on the same frame share one marker.
 - Deleted comment removes its marker. The editor's own markers are never touched; if one
   occupies the frame, use the next free frame.
-- Ripple edits may not move markers. Verify on the real Resolve first.
+- A ripple edit moves markers with the picture (Resolve 21.2.2). Sync leaves a placed marker where
+  it is and only updates its text and colour. A new comment joins the marker already holding a
+  comment from the same clip frame; otherwise it goes to its clip frame, which may be off after
+  an edit (the length warning covers this).
 
 ## Structure
 Cloudflare Workers (pages + API), D1 (comments), R2 (clips). Panel polls every 15 s.

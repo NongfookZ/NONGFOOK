@@ -9,11 +9,9 @@ API, หน้าเจ้าของงาน, หน้าลูกค้า,
 ทดสอบด้วย `npm test` (ใช้ `npx npm@11 install` เพราะ npm 10.9 ติดตั้งไม่ได้)
 
 ## เหลือ
-1. **ขั้น 1 ทดลองกับ Resolve Studio บน Mac** ตามแผน บันทึกใน `plugin/FINDINGS.md`
-   ตรวจเพิ่ม: `AddMarker` ที่เฟรมสุดท้ายและเลยเฟรมสุดท้าย, `GetMarkers()` คืน name/note/customData
-   ตรงตามที่เขียนไหม (ถ้าไม่ตรง Marker จะถูกลบใส่ใหม่ทุกรอบ), ripple แล้ว Marker เลื่อนไหม
-   (ถ้าเลื่อน ตัวซิงก์ตอนนี้จะดึงกลับตำแหน่งเดิม ต้องตัดสินใจ)
-2. **ขั้น 8 แผง** ส่ง `lengthFrames` ให้ `syncOnce` และแสดงค่า `failed`; `api.js` ต้อง reject เมื่อไม่ใช่ 2xx
+1. **ขั้น 1 ทดลองกับ Resolve: เสร็จผ่าน Scripting API** ผลอยู่ใน `plugin/FINDINGS.md`
+   Marker ตามภาพเมื่อ ripple และตัวซิงก์แก้ให้รองรับแล้ว ยังไม่ได้ลองเรียกจากในปลั๊กอินจริง
+2. **ขั้น 8 แผง** (ติดตั้งลง `Workflow Integration Plugins` ต้องใช้ `sudo`) ส่ง `lengthFrames` ให้ `syncOnce` และแสดงค่า `failed`; `api.js` ต้อง reject เมื่อไม่ใช่ 2xx
 3. **ขั้น 9 ขึ้นระบบ** ใช้บัญชี Cloudflare ของเจ้าของ ใส่ `database_id` จริง และตั้งรหัสผ่านยาวๆ
    หรือ rate limit หน้า login
 

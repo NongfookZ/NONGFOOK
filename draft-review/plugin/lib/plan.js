@@ -17,33 +17,61 @@ function markerFor(roots, comments, draftId) {
 }
 
 // What to delete and add so the timeline matches the comments. Markers that are
-// not ours for this draft are left alone.
+// not ours for this draft are left alone. Ours stay wherever they are now, since
+// Resolve moves them with the picture on a ripple edit.
 export function planMarkers(comments, existing, draftId, lengthFrames = Infinity) {
-  const own = new Map()
-  const taken = new Set()
-  for (const [frame, marker] of Object.entries(existing)) {
-    if (String(marker.customData || '').startsWith(prefixFor(draftId))) own.set(Number(frame), marker)
-    else taken.add(Number(frame))
-  }
-
-  const groups = new Map()
   const roots = comments.filter(c => !c.parentId)
     .sort((a, b) => a.frame - b.frame || a.createdAt - b.createdAt || a.id.localeCompare(b.id))
-  for (const root of roots) {
+  const waiting = new Map(roots.map(r => [r.id, r]))
+  const own = new Map()
+  const placed = new Map() // timeline frame of an existing marker -> its comments
+  const taken = new Set()
+  for (const [key, marker] of Object.entries(existing)) {
+    const frame = Number(key)
+    const data = String(marker.customData || '')
+    if (!data.startsWith(prefixFor(draftId))) {
+      taken.add(frame)
+      continue
+    }
+    own.set(frame, marker)
+    const group = []
+    for (const id of data.slice(prefixFor(draftId).length).split(',')) {
+      if (!waiting.has(id)) continue
+      group.push(waiting.get(id))
+      waiting.delete(id)
+    }
+    if (group.length) {
+      placed.set(frame, group)
+      taken.add(frame)
+    }
+  }
+
+  const fresh = new Map() // wanted frame -> comments with no marker yet
+  for (const root of roots.filter(r => waiting.has(r.id))) {
+    const home = [...placed.values()].find(group => group.some(r => r.frame === root.frame))
+    if (home) {
+      home.push(root)
+      continue
+    }
     const at = Math.min(root.frame, lengthFrames - 1)
-    groups.set(at, [...(groups.get(at) || []), root])
+    fresh.set(at, [...(fresh.get(at) || []), root])
   }
 
   const add = []
   const kept = new Set()
-  for (const [wanted, group] of groups) {
+  const put = (frame, group) => {
+    group.sort((a, b) => roots.indexOf(a) - roots.indexOf(b))
+    const marker = markerFor(group, comments, draftId)
+    if (same(own.get(frame), marker)) kept.add(frame)
+    else add.push({ frame, ...marker })
+  }
+  for (const [frame, group] of placed) put(frame, group)
+  for (const [wanted, group] of fresh) {
     let frame = wanted
     while (frame < lengthFrames && taken.has(frame)) frame++
     if (frame >= lengthFrames) for (frame = wanted - 1; taken.has(frame);) frame--
     taken.add(frame)
-    const marker = markerFor(group, comments, draftId)
-    if (same(own.get(frame), marker)) kept.add(frame)
-    else add.push({ frame, ...marker })
+    put(frame, group)
   }
   return { remove: [...own.keys()].filter(f => !kept.has(f)), add }
 }
