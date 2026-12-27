@@ -3,6 +3,7 @@ import { login, requireOwner, panelToken } from './auth.js'
 import { listJobs, createJob, updateJob, clientPage } from './jobs.js'
 import { createDraft, uploadPart, completeDraft, deleteDraft } from './uploads.js'
 import { video } from './video.js'
+import { clientList, clientCreate, ownerList, ownerCreate, resolveComment, deleteComment } from './comments.js'
 
 const ID = '([\\w-]+)'
 const route = (method, path, handler, open = false) =>
@@ -20,6 +21,12 @@ const routes = [
   route('DELETE', '/api/drafts/:id', deleteDraft),
   route('GET', '/api/r/:token', clientPage, true),
   route('GET', '/api/r/:token/drafts/:id/video', video, true),
+  route('GET', '/api/r/:token/drafts/:id/comments', clientList, true),
+  route('POST', '/api/r/:token/drafts/:id/comments', clientCreate, true),
+  route('GET', '/api/drafts/:id/comments', ownerList),
+  route('POST', '/api/drafts/:id/comments', ownerCreate),
+  route('PATCH', '/api/comments/:id', resolveComment),
+  route('DELETE', '/api/comments/:id', deleteComment),
 ]
 
 export default {
