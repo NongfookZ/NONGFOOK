@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ส่งงานตรวจ · หลังบ้าน</title><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<h1>ส่งงานตรวจ</h1>
+<p id="message" class="error" role="alert"></p>
+<form id="login" class="card" hidden>
+  <div class="row"><input id="password" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" required>
+  <button class="primary">เข้าสู่ระบบ</button></div>
+</form>
+<div id="app" hidden>
+  <form id="new-job" class="row"><input id="title" placeholder="ชื่องานใหม่" maxlength="200" required><button class="primary">สร้างงาน</button></form>
+  <div class="card">
+    <h2>รหัสเชื่อมต่อแผงใน Resolve</h2>
+    <p class="dim">ใช้วางในแผงครั้งแรก อย่าส่งให้ลูกค้า</p>
+    <button id="copy-code" type="button">คัดลอกรหัส</button>
+  </div>
+  <div id="jobs"></div>
+</div>
+</main>
+<script type="module" src="/admin.js"></script>
+</body>
+</html>

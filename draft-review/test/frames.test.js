@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { secondsToFrame, frameToSeconds, frameToTimecode } from '../shared/frames.js'
+import { secondsToFrame, frameToSeconds, frameToTimecode } from '../public/shared/frames.js'
 
 test('seconds become a clip frame number', () => {
   expect(secondsToFrame(42, 25)).toBe(1050)

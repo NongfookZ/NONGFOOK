@@ -72,3 +72,9 @@ test('unsupported frame rate is refused', async () => {
   const job = await newJob()
   expect((await owner('POST', `/api/jobs/${job.id}/drafts`, { fps: 12, durationSeconds: 5 })).status).toBe(400)
 })
+
+test('the client link and the home page serve their pages', async () => {
+  const review = await call('GET', '/r/abc')
+  expect(await review.text()).toContain('id="video"')
+  expect(await (await call('GET', '/')).text()).toContain('id="login"')
+})

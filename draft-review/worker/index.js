@@ -9,7 +9,12 @@ const ID = '([\\w-]+)'
 const route = (method, path, handler, open = false) =>
   ({ method, pattern: new RegExp(`^${path.replace(/:\w+/g, ID)}$`), handler, open })
 
+// Static pages; the asset server serves "x.html" at "/x".
+const page = name => (request, env) => env.ASSETS.fetch(new URL(`/${name}`, request.url))
+
 const routes = [
+  route('GET', '/', page('admin'), true),
+  route('GET', '/r/:token', page('review'), true),
   route('POST', '/api/login', login, true),
   route('GET', '/api/panel-token', panelToken, true), // checks the cookie itself
   route('GET', '/api/jobs', listJobs),
