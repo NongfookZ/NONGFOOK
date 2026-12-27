@@ -1,5 +1,5 @@
 {
-  "version": "2.50.2",
+  "version": "2.52.0",
   "url": "https://github.com/NongfookZ/homebrew-paddy/releases/latest",
-  "notes": "ขั้นอัตโนมัติ Export still ส่งภาพของการ์ดลงโฟลเดอร์ให้เอง และแก้ค่าขั้นตอนอัตโนมัติหายหลังเปิดโปรแกรมใหม่"
+  "notes": "หน้า Slate ใหม่ อ่าน Scene / Shot / Take จากป้ายในคลิป ใส่ลง Metadata ใน Resolve และค้นหาแล้วเลื่อน Playhead ไปที่คลิปได้"
 }
