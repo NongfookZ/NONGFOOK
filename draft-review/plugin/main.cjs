@@ -86,6 +86,7 @@ app.whenReady().then(() => {
     width: 420,
     height: 760,
     title: 'Draft Review',
+    alwaysOnTop: true, // or a click in Resolve hides it, and Resolve's menu cannot bring it back
     webPreferences: { preload: path.join(__dirname, 'preload.cjs') },
   })
   window.setMenu(null)
