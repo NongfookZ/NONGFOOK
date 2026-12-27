@@ -18,7 +18,7 @@
   <a href="#" class="back" aria-label="กลับไปงานทั้งหมด">←</a>
   <h1 id="job-title"></h1>
   <select id="drafts" aria-label="เลือก Draft"></select>
-  <button id="add-draft" type="button">อัป Draft ใหม่</button>
+  <button id="add-draft" type="button">เพิ่ม Draft ใหม่</button>
   <button id="copy-link" type="button" class="primary">คัดลอกลิงก์ลูกค้า</button>
   <details class="menu"><summary aria-label="ตัวเลือกเพิ่ม">⋯</summary><div>
     <button id="toggle-link" type="button"></button>
@@ -37,17 +37,22 @@
 </form>
 <main id="library" hidden></main>
 <main id="viewer" hidden></main>
-<div id="no-clip" class="empty-page" hidden><p>งานนี้ยังไม่มีคลิป</p><button type="button" class="primary">อัป Draft แรก</button></div>
+<div id="no-clip" class="empty-page" hidden><p>งานนี้ยังไม่มีคลิป</p><button type="button" class="primary">เพิ่ม Draft แรก</button></div>
 <dialog id="job-dialog"><form>
   <h2>สร้างงาน</h2>
   <input name="title" placeholder="ชื่องาน" aria-label="ชื่องาน" maxlength="200" required>
   <div class="row"><button class="primary">สร้าง</button><button type="button" class="cancel">ยกเลิก</button></div>
 </form></dialog>
 <dialog id="draft-dialog"><form>
-  <h2>อัป Draft ใหม่</h2>
-  <label>ไฟล์ MP4 (H.264)<input name="file" type="file" accept="video/mp4" required></label>
+  <h2>เพิ่ม Draft จาก Google Drive</h2>
+  <ol>
+    <li>อัปไฟล์ MP4 (H.264) ลง Google Drive ของคุณ</li>
+    <li>กดแชร์ที่ไฟล์ ตั้งเป็น “ทุกคนที่มีลิงก์” แล้วคัดลอกลิงก์</li>
+  </ol>
+  <label>ลิงก์ Google Drive<input name="link" type="url" placeholder="https://drive.google.com/file/d/…" autocomplete="off" required></label>
   <label>เฟรมเรตของไทม์ไลน์<select name="fps"></select></label>
-  <div class="row"><button class="primary">อัปโหลด</button><button type="button" class="cancel">ยกเลิก</button></div>
+  <p class="dim">อย่าลบหรือเปลี่ยนไฟล์ใน Drive ระหว่างรอตรวจ Draft ใหม่ให้ใช้ไฟล์ใหม่</p>
+  <div class="row"><button class="primary">เพิ่ม</button><button type="button" class="cancel">ยกเลิก</button></div>
 </form></dialog>
 <dialog id="connect-dialog"><form>
   <h2>เชื่อมต่อ DaVinci Resolve</h2>
@@ -67,7 +72,7 @@
   <div class="row"><button class="primary">คัดลอกลิงก์เชิญ</button><button type="button" class="cancel">ปิด</button></div>
   <p class="dim">ลิงก์เชิญใช้ได้ 1 คน ภายใน 7 วัน แต่ละคนเห็นเฉพาะงานของตัวเอง</p>
 </form></dialog>
-<div id="progress" role="status" hidden><span></span><progress max="1"></progress></div>
+<div id="progress" role="status" hidden><span>กำลังตรวจคลิปใน Google Drive…</span><progress></progress></div>
 <script type="module" src="/admin.js"></script>
 </body>
 </html>

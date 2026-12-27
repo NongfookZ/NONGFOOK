@@ -5,7 +5,7 @@ const newShareToken = () =>
     .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
 
 export const draftJson = d => ({
-  id: d.id, number: d.number, fps: d.fps, durationSeconds: d.duration_seconds, status: d.status,
+  id: d.id, number: d.number, fps: d.fps, durationSeconds: d.duration_seconds,
 })
 
 const jobJson = (job, drafts) => ({
@@ -62,17 +62,17 @@ export async function openJob(env, token) {
   return job || fail(404, 'not found')
 }
 
-// A ready draft that belongs to the job behind this share token.
+// A draft that belongs to the job behind this share token.
 export async function sharedDraft(env, token, draftId) {
   const job = await openJob(env, token)
-  const draft = await env.DB.prepare("SELECT * FROM drafts WHERE id = ? AND job_id = ? AND status = 'ready'")
+  const draft = await env.DB.prepare('SELECT * FROM drafts WHERE id = ? AND job_id = ?')
     .bind(draftId, job.id).first()
   return draft || fail(404, 'not found')
 }
 
 export async function clientPage(request, env, token) {
   const job = await openJob(env, token)
-  const { results } = await env.DB.prepare("SELECT * FROM drafts WHERE job_id = ? AND status = 'ready' ORDER BY number DESC")
+  const { results } = await env.DB.prepare('SELECT * FROM drafts WHERE job_id = ? ORDER BY number DESC')
     .bind(job.id).all()
   return json({ title: job.title, drafts: results.map(draftJson) })
 }

@@ -98,9 +98,7 @@ export function createPanel({ resolve, api }) {
   }
 
   return {
-    async jobs() {
-      return (await api.jobs()).map(j => ({ ...j, drafts: j.drafts.filter(d => d.status === 'ready') }))
-    },
+    jobs: () => api.jobs(),
 
     select: (jobId, draftId) => inTurn(async () => {
       boundId = null
@@ -110,7 +108,7 @@ export function createPanel({ resolve, api }) {
       failed = 0
       warning = null
       const job = (await api.jobs()).find(j => j.id === jobId)
-      const draft = job?.drafts.find(d => d.id === draftId && d.status === 'ready')
+      const draft = job?.drafts.find(d => d.id === draftId)
       if (!draft) throw new Error('ไม่พบ draft นี้แล้ว')
       comments = await api.comments(draftId)
       chosen = { job, draft }

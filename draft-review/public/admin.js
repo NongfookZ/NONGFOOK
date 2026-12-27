@@ -1,6 +1,6 @@
 import { api } from './api.js'
-import { uploadDraft, singleFlight } from './upload.js'
-import { checkFile, isH264 } from './check-file.js'
+import { remoteFile, isH264 } from './check-file.js'
+import { driveId } from './shared/drive-link.js'
 import { clock, el } from './render.js'
 import { createViewer } from './viewer.js'
 
@@ -23,6 +23,10 @@ const THAI = {
   'password must be 8-200 characters': 'รหัสผ่านต้องยาวอย่างน้อย 8 ตัว',
   'name must be 1-80 characters': 'ใส่ชื่อที่ลูกค้าเห็นด้วยครับ',
   'invite not valid': 'ลิงก์นี้หมดอายุหรือใช้ไปแล้ว ขอลิงก์ใหม่จากผู้ดูแล',
+  'not a drive link': 'ลิงก์นี้ไม่ใช่ลิงก์ไฟล์ใน Google Drive ให้กดแชร์ที่ตัวไฟล์ แล้วคัดลอกลิงก์มาวาง',
+  'drive file not shared': 'เปิดไฟล์นี้ไม่ได้ ใน Google Drive ให้แชร์ไฟล์เป็น “ทุกคนที่มีลิงก์”',
+  'drive refused': 'Google Drive ไม่ให้เปิดไฟล์นี้ตอนนี้ รอสักพักแล้วลองใหม่',
+  'drive error': 'อ่านไฟล์จาก Google Drive ไม่ได้ ลองใหม่อีกครั้ง',
   'code not valid': 'รหัสไม่ถูกต้องหรือหมดอายุ กดเชื่อมต่อในแผงอีกครั้ง',
 }
 function failed(error) {
@@ -82,52 +86,41 @@ async function copy(text) {
 }
 
 // Duration of a clip this browser can actually decode, or null.
-function probe(file) {
+function probe(url) {
   return new Promise(done => {
     const video = document.createElement('video')
-    const url = URL.createObjectURL(file)
-    const finish = value => { URL.revokeObjectURL(url); done(value) }
-    video.onloadedmetadata = () => finish(video.videoWidth ? video.duration : null)
-    video.onerror = () => finish(null)
+    video.onloadedmetadata = () => done(video.videoWidth && Number.isFinite(video.duration) ? video.duration : null)
+    video.onerror = () => done(null)
     video.preload = 'metadata'
     video.src = url
   })
 }
 
-function progress(text, done = 0) {
-  $('progress').hidden = !text
-  $('progress').firstElementChild.textContent = text
-  $('progress').lastElementChild.value = done
-}
-
-// One upload at a time. It lives outside the job view, so moving around is fine.
-const upload = singleFlight(async (target, file, fps) => {
+// Checks the clip in Google Drive, then makes it the job's next draft.
+async function addDraft(target, link, fps) {
+  if (busy) return say('กำลังตรวจอีกคลิปอยู่ รอให้เสร็จก่อน')
+  const id = driveId(link)
+  if (!id) throw Object.assign(new Error('not a drive link'), { status: 400 })
   busy = true
+  $('progress').hidden = false
   try {
-    progress('กำลังตรวจไฟล์…')
-    const duration = await probe(file)
-    const problem = checkFile(file.name, file.type, duration !== null && await isH264(file))
-    if (problem) return say(problem)
-    await uploadDraft({
-      file,
-      create: () => api('POST', `/api/jobs/${target.id}/drafts`, { fps, durationSeconds: duration }),
-      sendPart: (id, number, blob) => api('PUT', `/api/drafts/${id}/parts/${number}`, blob),
-      complete: (id, parts) => api('POST', `/api/drafts/${id}/complete`, { parts }),
-      remove: id => api('DELETE', `/api/drafts/${id}`),
-      onProgress: done => progress(`${target.title}: กำลังอัป ${Math.round(done * 100)}%`, done),
-    })
+    const url = `/api/drive/${id}/video`
+    const ok = await isH264(await remoteFile(url))
+    const durationSeconds = ok && await probe(url)
+    if (!durationSeconds) return say('ใช้ไฟล์นี้ไม่ได้ ตอนเรนเดอร์เลือก Format: MP4, Codec: H.264')
+    await api('POST', `/api/jobs/${target.id}/drafts`, { link, fps, durationSeconds })
     if (job?.id === target.id) shown = null // show the new draft
     await render()
   } finally {
     busy = false
-    progress('')
+    $('progress').hidden = true
   }
-})
+}
 
 function jobCard(item) {
   const card = el(document, 'a', 'job')
   card.href = `#${item.id}`
-  const latest = item.drafts.find(d => d.status === 'ready')
+  const latest = item.drafts[0]
   const thumb = el(document, 'div', 'thumb')
   if (latest) {
     const video = el(document, 'video')
@@ -156,9 +149,8 @@ const chosen = () => job?.drafts.find(d => d.id === $('drafts').value)
 
 function openDraft() {
   const draft = chosen()
-  if (draft?.status !== 'ready') {
+  if (!draft) {
     closeViewer()
-    $('no-clip').firstElementChild.textContent = draft ? `Draft ${draft.number} อัปไม่เสร็จ ลบแล้วอัปใหม่ได้` : 'งานนี้ยังไม่มีคลิป'
     return showOnly('job-top', 'no-clip')
   }
   showOnly('job-top', 'viewer')
@@ -173,11 +165,10 @@ function showJob() {
   $('toggle-link').textContent = job.linkOpen ? 'ปิดลิงก์ลูกค้า' : 'เปิดลิงก์ลูกค้าอีกครั้ง'
   $('copy-link').disabled = !job.linkOpen
   $('copy-link').textContent = job.linkOpen ? 'คัดลอกลิงก์ลูกค้า' : 'ลิงก์ปิดอยู่'
-  $('drafts').replaceChildren(...job.drafts.map(d =>
-    new Option(`Draft ${d.number}${d.status === 'ready' ? '' : ' (อัปไม่เสร็จ)'}`, d.id)))
+  $('drafts').replaceChildren(...job.drafts.map(d => new Option(`Draft ${d.number}`, d.id)))
   $('drafts').hidden = !job.drafts.length
   $('delete-draft').hidden = !job.drafts.length
-  const pick = job.drafts.find(d => d.id === shown) || job.drafts.find(d => d.status === 'ready') || job.drafts[0]
+  const pick = job.drafts.find(d => d.id === shown) || job.drafts[0]
   if (pick) $('drafts').value = pick.id
   openDraft()
 }
@@ -240,9 +231,7 @@ const askJob = dialog('job-dialog', async form => {
 })
 const rates = $('draft-dialog').querySelector('select')
 for (const fps of RATES) rates.add(new Option(`${fps} fps`, fps, fps === 25, fps === 25))
-const askDraft = dialog('draft-dialog', async form => {
-  if (!await upload(job, form.elements.file.files[0], Number(form.elements.fps.value))) say('กำลังอัปอีกไฟล์อยู่ รอให้เสร็จก่อน')
-})
+const askDraft = dialog('draft-dialog', form => addDraft(job, form.elements.link.value, Number(form.elements.fps.value)))
 
 $('add-job').onclick = askJob
 $('add-draft').onclick = $('no-clip').querySelector('button').onclick = askDraft
@@ -313,7 +302,6 @@ $('people-dialog').querySelector('form').onsubmit = event => {
   guard(() => inviteLink(null))
 }
 $('logout').onclick = () => guard(async () => {
-  if (busy) return say('รอให้อัปโหลดเสร็จก่อน')
   await api('POST', '/api/logout', {})
   me = null
   history.replaceState(null, '', '#')
@@ -326,7 +314,6 @@ $('toggle-link').onclick = () => guard(async () => {
 })
 $('delete-draft').onclick = () => guard(async () => {
   const draft = chosen()
-  if (busy) return say('รอให้อัปโหลดเสร็จก่อน')
   if (!confirm(`ลบ Draft ${draft.number} พร้อมคอมเมนต์ทั้งหมด? กู้คืนไม่ได้`)) return
   await api('DELETE', `/api/drafts/${draft.id}`)
   closeViewer()
@@ -343,7 +330,6 @@ $('login').onsubmit = event => {
   })
 }
 window.onhashchange = () => guard(render)
-window.onbeforeunload = () => busy || undefined
 let offline = false
 setInterval(async () => {
   if (!shown) return

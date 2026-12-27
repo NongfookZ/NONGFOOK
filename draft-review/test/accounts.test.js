@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { env } from 'cloudflare:workers'
-import { call, owner, newJob, newDraft } from './helpers.js'
+import { call, owner, newJob, newDraft, FILE } from './helpers.js'
 
 const post = (path, body, cookie) => call('POST', path, { body, headers: cookie ? { Cookie: cookie } : {} })
 const cookieOf = res => res.headers.get('Set-Cookie').split(';')[0]
@@ -45,9 +45,7 @@ test("one account cannot see or change another account's work", async () => {
   expect(await (await as('GET', '/api/jobs')).json()).toEqual([])
   for (const [method, path, body] of [
     ['PATCH', `/api/jobs/${job.id}`, { linkOpen: false }],
-    ['POST', `/api/jobs/${job.id}/drafts`, { fps: 25, durationSeconds: 5 }],
-    ['PUT', `/api/drafts/${draft}/parts/1`],
-    ['POST', `/api/drafts/${draft}/complete`, { parts: [1] }],
+    ['POST', `/api/jobs/${job.id}/drafts`, { link: `https://drive.google.com/file/d/${FILE}/view`, fps: 25, durationSeconds: 5 }],
     ['DELETE', `/api/drafts/${draft}`],
     ['GET', `/api/drafts/${draft}/video`],
     ['GET', `/api/drafts/${draft}/comments`],

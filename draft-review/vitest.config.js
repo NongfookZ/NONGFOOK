@@ -9,6 +9,7 @@ export default defineConfig(async () => ({
         bindings: {
           TEST_MIGRATIONS: await readD1Migrations('./migrations'),
           SETUP_CODE: 'test-setup-code',
+          GOOGLE_API_KEY: '',
         },
       },
     }),

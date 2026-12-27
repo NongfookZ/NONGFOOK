@@ -1,9 +1,15 @@
-export function checkFile(name, type, canPlay) {
-  if (!/\.mp4$/i.test(name) || (type && type !== 'video/mp4')) {
-    return 'รับเฉพาะไฟล์ MP4 ครับ ตอนเรนเดอร์เลือก Format: MP4, Codec: H.264'
+// Reads a clip by address like a Blob, fetching only the bytes that are asked for.
+export async function remoteFile(url) {
+  const read = async (start, end) => {
+    const res = await fetch(url, { headers: { Range: `bytes=${start}-${end - 1}` } })
+    if (!res.ok) throw Object.assign(new Error((await res.json().catch(() => ({}))).error || res.status), { status: res.status })
+    return res
   }
-  if (!canPlay) return 'ไฟล์นี้เบราว์เซอร์เล่นไม่ได้ กรุณาเรนเดอร์ใหม่เป็น H.264'
-  return null
+  const first = await read(0, 1)
+  await first.arrayBuffer()
+  const size = Number(first.headers.get('Content-Range')?.split('/')[1])
+  if (!size) throw Object.assign(new Error('drive error'), { status: 502 })
+  return { size, slice: (start, end) => ({ arrayBuffer: async () => (await read(start, Math.min(end, size))).arrayBuffer() }) }
 }
 
 // Walks the top-level MP4 boxes to "moov" and looks for an H.264 sample entry.

@@ -1,6 +1,6 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { parseHTML } from 'linkedom'
-import { checkFile, isH264 } from '../public/check-file.js'
+import { isH264, remoteFile } from '../public/check-file.js'
 import { commentNode } from '../public/render.js'
 
 const box = (type, payload = '') => {
@@ -10,21 +10,25 @@ const box = (type, payload = '') => {
   return out
 }
 
-test('a .mov file is refused in Thai', () => {
-  expect(checkFile('a.mov', 'video/quicktime', true)).toMatch(/MP4/)
-  expect(checkFile('a.mp4', 'video/quicktime', true)).toMatch(/MP4/)
-})
-
-test('an MP4 that cannot be played as H.264 is refused', () => {
-  expect(checkFile('a.mp4', 'video/mp4', false)).toMatch(/H\.264/)
-  expect(checkFile('a.mp4', 'video/mp4', true)).toBeNull()
-})
-
 test('the codec is read from the moov box, wherever it sits', async () => {
   const file = codec => new Blob([box('ftyp', 'isom'), box('mdat', 'x'.repeat(100)), box('moov', `....${codec}....`)])
   expect(await isH264(file('avc1'))).toBe(true)
   expect(await isH264(file('hvc1'))).toBe(false)
   expect(await isH264(new Blob(['not a video']))).toBe(false)
+})
+
+test('the codec of a clip in Drive is found without reading the picture data', async () => {
+  const file = new Blob([box('ftyp', 'isom'), box('mdat', 'x'.repeat(5000)), box('moov', '....avc1....')])
+  let read = 0
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, { headers }) => {
+    const [, start, end] = /bytes=(\d+)-(\d+)/.exec(headers.Range).map(Number)
+    const part = file.slice(start, end + 1)
+    read += part.size
+    return new Response(part, { status: 206, headers: { 'Content-Range': `bytes ${start}-${end}/${file.size}` } })
+  })
+  expect(await isH264(await remoteFile('/x'))).toBe(true)
+  expect(read).toBeLessThan(200)
+  vi.restoreAllMocks()
 })
 
 test('comment text is shown as written, never as HTML', () => {

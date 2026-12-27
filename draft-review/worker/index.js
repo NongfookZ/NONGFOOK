@@ -5,8 +5,8 @@ import {
   connectStart, connectAllow, connectPoll, listPanels, removePanel,
 } from './accounts.js'
 import { listJobs, createJob, updateJob, clientPage } from './jobs.js'
-import { createDraft, uploadPart, completeDraft, deleteDraft } from './uploads.js'
-import { video, ownerVideo } from './video.js'
+import { createDraft, deleteDraft } from './drafts.js'
+import { video, ownerVideo, driveVideo } from './video.js'
 import { clientList, clientCreate, ownerList, ownerCreate, resolveComment, deleteComment } from './comments.js'
 
 const ID = '([\\w-]+)'
@@ -39,8 +39,7 @@ const routes = [
   route('POST', '/api/jobs', createJob),
   route('PATCH', '/api/jobs/:id', updateJob),
   route('POST', '/api/jobs/:id/drafts', createDraft),
-  route('PUT', '/api/drafts/:id/parts/:n', uploadPart),
-  route('POST', '/api/drafts/:id/complete', completeDraft),
+  route('GET', '/api/drive/:id/video', driveVideo, 'session'),
   route('DELETE', '/api/drafts/:id', deleteDraft),
   route('GET', '/api/drafts/:id/video', ownerVideo),
   route('GET', '/api/r/:token', clientPage, 'open'),

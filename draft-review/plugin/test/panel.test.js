@@ -41,8 +41,7 @@ function setup({ seconds = 100, comments = [{ id: 'a', parentId: null, frame: 15
   const resolve = { GetProjectManager: () => ({ GetCurrentProject: () => ({ GetCurrentTimeline: () => timeline(world.id) }) }) }
   const api = {
     jobs: async () => [{ id: 'j', title: 'งาน', shareToken: 'S', drafts: [
-      { id: 'd1', number: 1, fps: 25, durationSeconds: seconds, status: 'ready' },
-      { id: 'd2', number: 2, fps: 25, durationSeconds: seconds, status: 'uploading' },
+      { id: 'd1', number: 1, fps: 25, durationSeconds: seconds },
     ] }],
     comments: async () => structuredClone(world.comments),
     resolve: async (id, resolved) => { world.comments.find(c => c.id === id).resolved = resolved },
@@ -50,11 +49,6 @@ function setup({ seconds = 100, comments = [{ id: 'a', parentId: null, frame: 15
   }
   return { world, api, panel: createPanel({ resolve, api }) }
 }
-
-test('only uploaded drafts are offered', async () => {
-  const { panel } = setup()
-  assert.deepEqual((await panel.jobs())[0].drafts.map(d => d.id), ['d1'])
-})
 
 test('choosing a draft lists comments with timecode and writes nothing', async () => {
   const { panel, world } = setup()

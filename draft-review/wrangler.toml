@@ -9,9 +9,6 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "draft-review"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "685a7af8-e95d-4567-b792-7cb7c99171b1"
+preview_database_id = "00000000-0000-0000-0000-000000000000" # the local test data
 migrations_dir = "migrations"
-
-[[r2_buckets]]
-binding = "CLIPS"
-bucket_name = "draft-review-clips"
