@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run && node --test plugin/test/",
+    "test": "vitest run && node --test plugin/test/*.test.js",
     "dev": "wrangler d1 migrations apply DB --local && wrangler dev"
   },
   "devDependencies": {
