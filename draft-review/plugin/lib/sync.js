@@ -1,7 +1,7 @@
 import { planMarkers } from './plan.js'
 
-export async function syncOnce({ fetchComments, timeline, getCurrentTimelineId, boundTimelineId, draftId }) {
-  const result = (status, added = 0, removed = 0) => ({ status, added, removed })
+export async function syncOnce({ fetchComments, timeline, getCurrentTimelineId, boundTimelineId, draftId, lengthFrames }) {
+  const result = (status, added = 0, removed = 0, failed = 0) => ({ status, added, removed, failed })
   let comments
   try {
     comments = await fetchComments()
@@ -10,18 +10,20 @@ export async function syncOnce({ fetchComments, timeline, getCurrentTimelineId, 
   }
   const stillThere = async () => await getCurrentTimelineId() === boundTimelineId
   if (!await stillThere()) return result('wrong-timeline')
-  const { remove, add } = planMarkers(comments, await timeline.GetMarkers() || {}, draftId)
+  const { remove, add } = planMarkers(comments, await timeline.GetMarkers() || {}, draftId, lengthFrames)
   let added = 0
   let removed = 0
+  let failed = 0
   for (const frame of remove) {
-    if (!await stillThere()) return result('wrong-timeline', added, removed)
+    if (!await stillThere()) return result('wrong-timeline', added, removed, failed)
     if (await timeline.DeleteMarkerAtFrame(frame)) removed++
   }
   for (const m of add) {
-    if (!await stillThere()) return result('wrong-timeline', added, removed)
+    if (!await stillThere()) return result('wrong-timeline', added, removed, failed)
     if (await timeline.AddMarker(m.frame, m.color, m.name, m.note, m.duration, m.customData)) added++
+    else failed++
   }
-  return result('ok', added, removed)
+  return result('ok', added, removed, failed)
 }
 
 // Thai warning when the clip and the timeline cannot be the same cut.

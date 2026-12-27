@@ -1,4 +1,5 @@
 import { api } from './api.js'
+import { startPolling } from './poll.js'
 import { clock, commentNode, el } from './render.js'
 import { secondsToFrame, frameToSeconds } from './shared/frames.js'
 
@@ -39,7 +40,6 @@ function open(next) {
   video.src = `${base()}/video`
   $('at').textContent = clock(0, draft.fps)
   $('comments').replaceChildren()
-  return refresh()
 }
 
 function failed(error) {
@@ -59,11 +59,14 @@ async function start() {
   $('drafts').hidden = false
   $('app').hidden = false
   try { $('author').value = localStorage.getItem('author') || '' } catch {}
-  await open(drafts[0])
-  setInterval(() => refresh().then(() => say(''), failed), 15000)
+  open(drafts[0])
+  await startPolling({ refresh, onError: failed, onOk: () => say('') })
 }
 
-$('drafts').onchange = () => open(drafts.find(d => d.id === $('drafts').value)).catch(failed)
+$('drafts').onchange = () => {
+  open(drafts.find(d => d.id === $('drafts').value))
+  refresh().catch(failed)
+}
 video.ontimeupdate = video.onseeked = () => { $('at').textContent = clock(currentFrame(), draft.fps) }
 video.onerror = () => say('เล่นวิดีโอไม่ได้ ลองโหลดหน้าใหม่')
 $('body').onfocus = () => video.pause()

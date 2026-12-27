@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
-import { call, owner, newJob, newDraft } from './helpers.js'
+import { env } from 'cloudflare:workers'
+import { call, owner, newJob, newDraft, OWNER } from './helpers.js'
 
 test('owner routes reject a missing or wrong token', async () => {
   expect((await call('GET', '/api/jobs')).status).toBe(401)
@@ -77,4 +78,24 @@ test('the client link and the home page serve their pages', async () => {
   const review = await call('GET', '/r/abc')
   expect(await review.text()).toContain('id="video"')
   expect(await (await call('GET', '/')).text()).toContain('id="login"')
+})
+
+test('completing an upload twice succeeds, also when the database missed the first', async () => {
+  const job = await newJob()
+  const id = await newDraft(job.id, { finish: false })
+  const part = await (await call('PUT', `/api/drafts/${id}/parts/1`, { body: new TextEncoder().encode('abc'), headers: OWNER })).json()
+  const complete = () => owner('POST', `/api/drafts/${id}/complete`, { parts: [part] })
+  expect((await complete()).status).toBe(200)
+  expect((await complete()).status).toBe(200)
+  await env.DB.prepare("UPDATE drafts SET status = 'uploading' WHERE id = ?").bind(id).run()
+  await env.DB.prepare("UPDATE drafts SET upload_id = 'gone' WHERE id = ?").bind(id).run()
+  expect((await complete()).status).toBe(200)
+})
+
+test('a half-finished draft can be deleted even if its upload is gone, clip included', async () => {
+  const job = await newJob()
+  const id = await newDraft(job.id)
+  await env.DB.prepare("UPDATE drafts SET status = 'uploading', upload_id = 'gone' WHERE id = ?").bind(id).run()
+  expect((await owner('DELETE', `/api/drafts/${id}`)).status).toBe(200)
+  expect(await env.CLIPS.head(`${job.id}/${id}.mp4`)).toBeNull()
 })

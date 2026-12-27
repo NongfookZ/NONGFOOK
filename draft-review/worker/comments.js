@@ -19,7 +19,10 @@ async function list(env, draftId) {
 }
 
 async function insert(env, draft, { parentId = null, frame, author, body }) {
-  if (!Number.isInteger(frame) || frame < 0 || frame > Math.ceil(draft.duration_seconds * draft.fps)) {
+  const end = Math.round(draft.duration_seconds * draft.fps)
+  // A player that has run to the end reports the frame after the last one.
+  if (frame === end) frame = end - 1
+  if (!Number.isInteger(frame) || frame < 0 || frame >= end) {
     fail(400, 'frame outside the clip')
   }
   const row = {

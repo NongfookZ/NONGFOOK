@@ -26,3 +26,41 @@ export async function uploadParts({ file, partSize, sendPart, onProgress = () =>
   }
   return done
 }
+
+async function retry(work, wait) {
+  for (let attempt = 0; ; attempt++) {
+    try { return await work() } catch (error) {
+      if (attempt === 3) throw error
+      await wait(1000 * 2 ** attempt)
+    }
+  }
+}
+
+// Only a draft whose parts failed is removed. Once every part is up, a failing
+// "complete" may still have worked on the server, so the clip is left there.
+export async function uploadDraft({ file, create, sendPart, complete, remove, onProgress, wait = sleep }) {
+  const { draftId, partSize } = await create()
+  let parts
+  try {
+    parts = await uploadParts({ file, partSize, sendPart: (n, blob) => sendPart(draftId, n, blob), onProgress, wait })
+  } catch (error) {
+    await remove(draftId).catch(() => {})
+    throw error
+  }
+  await retry(() => complete(draftId, parts), wait)
+}
+
+// Ignores calls made while one is still running; resolves false for those.
+export function singleFlight(work) {
+  let running = false
+  return async (...args) => {
+    if (running) return false
+    running = true
+    try {
+      await work(...args)
+      return true
+    } finally {
+      running = false
+    }
+  }
+}

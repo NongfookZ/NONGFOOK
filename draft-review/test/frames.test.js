@@ -13,3 +13,9 @@ test('timecode counts from the timeline start', () => {
 test('drop-frame timecode skips two numbers each minute', () => {
   expect(frameToTimecode(1800, 29.97, true)).toBe('00:01:00;02')
 })
+
+test('the exact start of a frame stays on that frame at NTSC rates', () => {
+  for (const [fps, exact] of [[23.976, 24000 / 1001], [29.97, 30000 / 1001], [59.94, 60000 / 1001]]) {
+    for (const frame of [1001, 14400, 215784]) expect(secondsToFrame(frame / exact, fps)).toBe(frame)
+  }
+})

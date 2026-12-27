@@ -29,7 +29,7 @@ const run = (timeline, comments, extra = {}) => syncOnce({
 test('second run with the same comments changes nothing', async () => {
   const tl = fakeTimeline()
   await run(tl, [c('a', 10)])
-  assert.deepEqual(await run(tl, [c('a', 10)]), { status: 'ok', added: 0, removed: 0 })
+  assert.deepEqual(await run(tl, [c('a', 10)]), { status: 'ok', added: 0, removed: 0, failed: 0 })
   assert.equal(Object.keys(tl.markers).length, 1)
 })
 
@@ -53,7 +53,7 @@ test('editor marker on frame 10 is kept and ours goes to frame 11', async () => 
   await run(tl, [c('a', 10)])
   assert.deepEqual(tl.markers[10], mine)
   assert.equal(tl.markers[11].customData, 'dr:d1:a')
-  assert.deepEqual(await run(tl, [c('a', 10)]), { status: 'ok', added: 0, removed: 0 })
+  assert.deepEqual(await run(tl, [c('a', 10)]), { status: 'ok', added: 0, removed: 0, failed: 0 })
 })
 
 test('resolved comment becomes Green; deleted comment removes its marker', async () => {
@@ -111,4 +111,23 @@ test('length or fps mismatch returns a Thai warning', () => {
 test('the plugin copy of frames.js matches the web one', () => {
   const read = p => readFileSync(new URL(p, import.meta.url), 'utf8')
   assert.equal(read('../lib/frames.js'), read('../../public/shared/frames.js'))
+})
+
+test('a comment past the end of the timeline is put on the last frame', async () => {
+  const tl = fakeTimeline()
+  await run(tl, [c('a', 100), c('b', 250)], { lengthFrames: 100 })
+  assert.deepEqual(Object.keys(tl.markers), ['99'])
+  assert.equal(tl.markers[99].customData, 'dr:d1:a,b')
+})
+
+test('with the last frame taken by the editor, ours goes just before it', async () => {
+  const tl = fakeTimeline({ 99: { color: 'Blue', name: '', note: '', duration: 1, customData: '' } })
+  await run(tl, [c('a', 99)], { lengthFrames: 100 })
+  assert.equal(tl.markers[98].customData, 'dr:d1:a')
+})
+
+test('a marker Resolve refuses is reported, not hidden', async () => {
+  const tl = fakeTimeline()
+  tl.AddMarker = async () => false
+  assert.deepEqual(await run(tl, [c('a', 10)]), { status: 'ok', added: 0, removed: 0, failed: 1 })
 })

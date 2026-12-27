@@ -34,17 +34,22 @@ export async function uploadPart(request, env, id, number) {
 export async function completeDraft(request, env, id) {
   const draft = await findDraft(env, id)
   const { parts } = await readJson(request)
-  if (draft.status !== 'uploading') fail(409, 'already uploaded')
+  if (draft.status === 'ready') return json({ ok: true }) // the first reply was lost
   if (!Array.isArray(parts) || !parts.length) fail(400, 'parts required')
-  await upload(env, draft).complete(parts)
+  try {
+    await upload(env, draft).complete(parts)
+  } catch (error) {
+    // R2 may have finished earlier without the database hearing of it.
+    if (!await env.CLIPS.head(draft.r2_key)) throw error
+  }
   await env.DB.prepare("UPDATE drafts SET status = 'ready', upload_id = NULL WHERE id = ?").bind(id).run()
   return json({ ok: true })
 }
 
 export async function deleteDraft(request, env, id) {
   const draft = await findDraft(env, id)
-  if (draft.status === 'uploading') await upload(env, draft).abort()
-  else await env.CLIPS.delete(draft.r2_key)
+  if (draft.status === 'uploading') await upload(env, draft).abort().catch(() => {})
+  await env.CLIPS.delete(draft.r2_key)
   await env.DB.batch([
     env.DB.prepare('DELETE FROM comments WHERE draft_id = ? AND parent_id IS NOT NULL').bind(id),
     env.DB.prepare('DELETE FROM comments WHERE draft_id = ?').bind(id),

@@ -65,3 +65,8 @@ test('comments of a draft under another token are not reachable', async () => {
   const other = await newJob('b')
   expect((await call('GET', `/api/r/${other.shareToken}/drafts/${draft}/comments`)).status).toBe(404)
 })
+
+test('a comment made when the clip has finished lands on the last frame', async () => {
+  const { say } = await setup()
+  expect((await (await say({ frame: 2500 })).json()).frame).toBe(2499)
+})

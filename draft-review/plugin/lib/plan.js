@@ -18,7 +18,7 @@ function markerFor(roots, comments, draftId) {
 
 // What to delete and add so the timeline matches the comments. Markers that are
 // not ours for this draft are left alone.
-export function planMarkers(comments, existing, draftId) {
+export function planMarkers(comments, existing, draftId, lengthFrames = Infinity) {
   const own = new Map()
   const taken = new Set()
   for (const [frame, marker] of Object.entries(existing)) {
@@ -29,13 +29,17 @@ export function planMarkers(comments, existing, draftId) {
   const groups = new Map()
   const roots = comments.filter(c => !c.parentId)
     .sort((a, b) => a.frame - b.frame || a.createdAt - b.createdAt || a.id.localeCompare(b.id))
-  for (const root of roots) groups.set(root.frame, [...(groups.get(root.frame) || []), root])
+  for (const root of roots) {
+    const at = Math.min(root.frame, lengthFrames - 1)
+    groups.set(at, [...(groups.get(at) || []), root])
+  }
 
   const add = []
   const kept = new Set()
   for (const [wanted, group] of groups) {
     let frame = wanted
-    while (taken.has(frame)) frame++
+    while (frame < lengthFrames && taken.has(frame)) frame++
+    if (frame >= lengthFrames) for (frame = wanted - 1; taken.has(frame);) frame--
     taken.add(frame)
     const marker = markerFor(group, comments, draftId)
     if (same(own.get(frame), marker)) kept.add(frame)

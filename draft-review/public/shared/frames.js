@@ -1,10 +1,13 @@
+// 23.976, 29.97 and 59.94 are short names for 24000/1001 and so on.
+const exact = fps => Number.isInteger(fps) ? fps : Math.round(fps) * 1000 / 1001
+
 export function secondsToFrame(seconds, fps) {
-  return Math.floor(seconds * fps + 0.001)
+  return Math.floor(seconds * exact(fps) + 0.001)
 }
 
 // Middle of the frame, so a seek never lands on the frame before.
 export function frameToSeconds(frame, fps) {
-  return (frame + 0.5) / fps
+  return (frame + 0.5) / exact(fps)
 }
 
 export function frameToTimecode(frame, fps, dropFrame) {

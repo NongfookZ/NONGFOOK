@@ -1,5 +1,5 @@
 import { api } from './api.js'
-import { uploadParts } from './upload.js'
+import { uploadDraft, singleFlight } from './upload.js'
 import { checkFile, isH264 } from './check-file.js'
 import { commentNode, el } from './render.js'
 
@@ -46,30 +46,28 @@ function probe(file) {
   })
 }
 
-async function upload(job, file, fps, status) {
-  const duration = await probe(file)
-  const problem = checkFile(file.name, file.type, duration !== null && await isH264(file))
-  if (problem) return say(problem)
+// One upload at a time, from the first click until the list is redrawn.
+const upload = singleFlight(async (job, file, fps, status) => {
   busy = true
-  let draftId
   try {
-    const created = await api('POST', `/api/jobs/${job.id}/drafts`, { fps, durationSeconds: duration })
-    draftId = created.draftId
-    const parts = await uploadParts({
-      file, partSize: created.partSize,
-      sendPart: (number, blob) => api('PUT', `/api/drafts/${draftId}/parts/${number}`, blob),
+    status.textContent = 'กำลังตรวจไฟล์…'
+    const duration = await probe(file)
+    const problem = checkFile(file.name, file.type, duration !== null && await isH264(file))
+    if (problem) return say(problem)
+    await uploadDraft({
+      file,
+      create: () => api('POST', `/api/jobs/${job.id}/drafts`, { fps, durationSeconds: duration }),
+      sendPart: (id, number, blob) => api('PUT', `/api/drafts/${id}/parts/${number}`, blob),
+      complete: (id, parts) => api('POST', `/api/drafts/${id}/complete`, { parts }),
+      remove: id => api('DELETE', `/api/drafts/${id}`),
       onProgress: done => { status.textContent = `กำลังอัป ${Math.round(done * 100)}%` },
     })
-    await api('POST', `/api/drafts/${draftId}/complete`, { parts })
-  } catch (error) {
-    if (draftId) await api('DELETE', `/api/drafts/${draftId}`).catch(() => {})
-    status.textContent = ''
-    throw error
+    await render()
   } finally {
     busy = false
+    status.textContent = ''
   }
-  await render()
-}
+})
 
 async function showComments(draft, list) {
   const comments = await api('GET', `/api/drafts/${draft.id}/comments`)
@@ -140,9 +138,8 @@ function jobCard(job) {
   const status = el(document, 'span', 'dim')
   const send = el(document, 'div', 'row')
   send.append(pick, rate, button('อัป Draft ใหม่', async () => {
-    if (busy) return say('กำลังอัปอีกไฟล์อยู่ รอให้เสร็จก่อน')
     if (!pick.files[0]) return say('เลือกไฟล์ก่อนครับ')
-    await upload(job, pick.files[0], Number(rate.value), status)
+    if (!await upload(job, pick.files[0], Number(rate.value), status)) say('กำลังอัปอีกไฟล์อยู่ รอให้เสร็จก่อน')
   }), status)
 
   card.append(el(document, 'h2', '', job.title), actions, send, ...job.drafts.map(draftRow))
