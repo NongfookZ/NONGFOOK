@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createApi, waitForKey } from '../lib/api.js'
 import { createPanel } from '../lib/panel.js'
+import { forgetGap } from '../lib/markers.js'
 
 const reply = (status, body) => new Response(JSON.stringify(body), { status })
 
@@ -27,15 +28,26 @@ test('api refuses to send the code over plain http, except to this machine', () 
   createApi({ baseUrl: 'http://localhost:8787', token: 'T' })
 })
 
-function setup({ seconds = 100, comments = [{ id: 'a', parentId: null, frame: 1500, author: 'เมย์', body: 'แก้', resolved: false, createdAt: 1 }] } = {}) {
+// `shift` is how far below the real frame GetMarkers reports a marker. In Resolve's
+// JavaScript API it is 1; adding and deleting take the real frame.
+function setup({ shift = 0, seconds = 100, comments = [{ id: 'a', parentId: null, frame: 1500, author: 'เมย์', body: 'แก้', resolved: false, createdAt: 1 }] } = {}) {
+  forgetGap()
   const markers = {}
   const world = { id: 't1', markers, comments, seeks: [] }
   const timeline = id => ({
     GetUniqueId: () => id, GetName: () => 'cut', GetStartFrame: () => 90000, GetEndFrame: () => 92500,
     GetSetting: key => ({ timelineFrameRate: 25, timelineDropFrameTimecode: '0' })[key],
-    GetMarkers: () => structuredClone(markers),
-    AddMarker: (f, color, name, note, duration, customData) => { markers[f] = { color, name, note, duration, customData }; return true },
-    DeleteMarkerAtFrame: f => { delete markers[f]; return true },
+    GetMarkers: () => Object.fromEntries(Object.entries(markers).map(([f, m]) => [f - shift, structuredClone(m)])),
+    AddMarker: (f, color, name, note, duration, customData) => {
+      if (markers[f]) return false
+      markers[f] = { color, name, note, duration, customData }
+      return true
+    },
+    DeleteMarkerAtFrame: f => !!markers[f] && delete markers[f],
+    DeleteMarkerByCustomData: data => {
+      const at = Object.keys(markers).find(f => markers[f].customData === data)
+      return !!at && delete markers[at]
+    },
     SetCurrentTimecode: tc => { world.seeks.push(tc); return true },
   })
   const resolve = { GetProjectManager: () => ({ GetCurrentProject: () => ({ GetCurrentTimeline: () => timeline(world.id) }) }) }
@@ -153,4 +165,50 @@ test('a removed panel says so and keeps its markers', async () => {
   api.comments = async () => { throw Object.assign(new Error('not logged in'), { status: 401 }) }
   assert.equal((await panel.tick()).status, 'signed-out')
   assert.deepEqual(Object.keys(world.markers), ['1500'])
+})
+
+for (const shift of [0, 1]) {
+  test(`markers stay on their frame and are not doubled when read back ${shift} low`, async () => {
+    const { panel, world, api } = setup({ shift })
+    await panel.select('j', 'd1')
+    let state = await panel.start(false)
+    assert.equal(state.comments[0].time, '01:01:00:00')
+    await panel.seek('a')
+    assert.deepEqual(world.seeks, ['01:01:00:00'])
+
+    state = await panel.setResolved('a', true)
+    assert.deepEqual(Object.keys(world.markers), ['1500'])
+    assert.equal(world.markers[1500].color, 'Green')
+    assert.equal(state.failed, 0)
+
+    world.markers[700] = world.markers[1500] // a ripple edit moved it
+    delete world.markers[1500]
+    state = await panel.setResolved('a', false)
+    assert.deepEqual(Object.keys(world.markers), ['700'])
+    assert.equal(state.comments[0].time, '01:00:28:00')
+
+    await panel.removeMarkers()
+    assert.deepEqual(world.markers, {})
+  })
+}
+
+test('a doubled marker left by an earlier version is cleaned up', async () => {
+  const { panel, world } = setup({ shift: 1 })
+  const old = { color: 'Red', name: 'เมย์', note: 'แก้', duration: 1, customData: 'dr:d1:a' }
+  world.markers[1500] = { ...old }
+  world.markers[1501] = { ...old }
+  await panel.select('j', 'd1')
+  await panel.start(false)
+  assert.equal(Object.keys(world.markers).length, 1)
+})
+
+test('measuring leaves nothing behind and does not touch the editor\'s markers', async () => {
+  const { panel, world } = setup({ shift: 1 })
+  const mine = { color: 'Blue', name: 'ของฉัน', note: '', duration: 1, customData: '' }
+  for (const f of [0, 1501, 2499]) world.markers[f] = { ...mine }
+  await panel.select('j', 'd1')
+  await panel.start(false)
+  await panel.tick()
+  assert.deepEqual(Object.keys(world.markers), ['0', '1500', '1501', '2499'])
+  assert.equal(world.markers[1500].customData, 'dr:d1:a')
 })

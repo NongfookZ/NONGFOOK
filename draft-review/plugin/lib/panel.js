@@ -1,4 +1,5 @@
 import { frameToTimecode } from './frames.js'
+import { readMarkers } from './markers.js'
 import { syncOnce, checkMatch } from './sync.js'
 
 const marksOf = (markers, draftId) => Object.entries(markers || {})
@@ -39,12 +40,13 @@ export function createPanel({ resolve, api }) {
     }
   }
 
+  const markersOf = open => readMarkers(open.timeline, open.endFrame - open.startFrame)
   const timecode = (open, offset) => frameToTimecode(open.startFrame + offset, open.fps, open.dropFrame)
 
   // Where each comment sits now: on its marker if it has one, else its clip frame.
   async function places(open) {
     const at = new Map()
-    for (const mark of marksOf(await open.timeline.GetMarkers(), chosen.draft.id)) {
+    for (const mark of marksOf(await markersOf(open), chosen.draft.id)) {
       for (const id of mark.ids) at.set(id, mark.frame)
     }
     return comment => at.get(comment.parentId || comment.id) ?? comment.frame
@@ -82,7 +84,11 @@ export function createPanel({ resolve, api }) {
           throw error
         }
       },
-      timeline: open.timeline,
+      timeline: {
+        GetMarkers: () => markersOf(open),
+        AddMarker: (...marker) => open.timeline.AddMarker(...marker),
+        DeleteMarkerAtFrame: frame => open.timeline.DeleteMarkerAtFrame(frame),
+      },
       getCurrentTimelineId: async () => (await current())?.id,
       boundTimelineId: boundId,
       draftId: chosen.draft.id,
@@ -171,7 +177,7 @@ export function createPanel({ resolve, api }) {
       status = null
       const open = await current()
       if (open) {
-        for (const mark of marksOf(await open.timeline.GetMarkers(), draft.id)) {
+        for (const mark of marksOf(await markersOf(open), draft.id)) {
           await open.timeline.DeleteMarkerAtFrame(mark.frame)
         }
       }

@@ -180,3 +180,12 @@ test('a new comment whose frame now holds a moved marker goes to the next frame'
   assert.equal(tl.markers[501].customData, 'dr:d1:a')
   assert.equal(tl.markers[502].customData, 'dr:d1:n')
 })
+
+test('a marker that cannot be deleted is not given a second one', async () => {
+  const tl = fakeTimeline()
+  await run(tl, [c('a', 10)])
+  tl.DeleteMarkerAtFrame = async () => false
+  const result = await run(tl, [c('a', 10, { resolved: true })])
+  assert.equal(result.failed, 1)
+  assert.deepEqual(Object.keys(tl.markers), ['10'])
+})

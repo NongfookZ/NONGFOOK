@@ -80,7 +80,7 @@ function draw() {
   $('warning').textContent = state.warning || ''
   $('status').className = state.syncing && state.status === 'ok' ? 'live' : ''
   $('status').textContent = [
-    state.timelineName ? `ไทม์ไลน์: ${state.timelineName}` : 'ยังไม่ได้เปิดไทม์ไลน์',
+    state.timelineName ? `ไทม์ไลน์: ${state.timelineName}` : $('draft').value ? 'ยังไม่ได้เปิดไทม์ไลน์' : '',
     state.syncing ? STATUS[state.status] : '',
     state.failed ? `ใส่ Marker ไม่ได้ ${state.failed} อัน` : '',
   ].filter(Boolean).join(' · ')
@@ -110,6 +110,7 @@ async function loadJobs() {
 
 function show(view) {
   for (const id of ['setup', 'waiting', 'main']) $(id).hidden = id !== view
+  if (view === 'main') $('back').hidden = false // connected, so settings can be left again
 }
 
 $('setup').onsubmit = e => {
@@ -135,6 +136,10 @@ $('change').onclick = () => run(async () => {
   await window.panel('stop')
   state = { syncing: false, comments: [] }
   show('setup')
+})
+$('back').onclick = () => run(async () => {
+  await act('stop')
+  show('main')
 })
 $('job').onchange = () => run(async () => {
   await window.panel('stop')

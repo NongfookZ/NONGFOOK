@@ -249,8 +249,8 @@ async function drawPanels() {
   const panels = await api('GET', '/api/panels')
   $('panels').replaceChildren(...panels.map(p => {
     const row = el(document, 'div', 'row line')
-    row.append(el(document, 'span', '', `แผงที่เชื่อมต่อเมื่อ ${when(p.createdAt)}`), button('ยกเลิก', async () => {
-      if (!confirm('ยกเลิกการเชื่อมต่อแผงนี้? Marker ที่มีอยู่ในไทม์ไลน์ยังอยู่')) return
+    row.append(el(document, 'span', '', `แผงที่เชื่อมต่อเมื่อ ${when(p.createdAt)}`), button('ตัดการเชื่อมต่อ', async () => {
+      if (!confirm('ตัดการเชื่อมต่อแผงนี้? ต้องเชื่อมต่อใหม่ถึงจะซิงก์ได้อีก Marker ที่มีอยู่ในไทม์ไลน์ยังอยู่')) return
       await api('DELETE', `/api/panels/${p.id}`)
       await drawPanels()
     }))

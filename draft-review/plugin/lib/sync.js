@@ -1,5 +1,6 @@
 import { planMarkers } from './plan.js'
 
+// `timeline` gives and takes markers by their real frame (see markers.js).
 export async function syncOnce({ fetchComments, timeline, getCurrentTimelineId, boundTimelineId, draftId, lengthFrames }) {
   const result = (status, added = 0, removed = 0, failed = 0) => ({ status, added, removed, failed })
   let comments
@@ -17,7 +18,10 @@ export async function syncOnce({ fetchComments, timeline, getCurrentTimelineId, 
   for (const frame of remove) {
     if (!await stillThere()) return result('wrong-timeline', added, removed, failed)
     if (await timeline.DeleteMarkerAtFrame(frame)) removed++
+    else failed++
   }
+  // A marker that would not go must not get a second one beside it.
+  if (failed) return result('ok', added, removed, failed)
   for (const m of add) {
     if (!await stillThere()) return result('wrong-timeline', added, removed, failed)
     if (await timeline.AddMarker(m.frame, m.color, m.name, m.note, m.duration, m.customData)) added++
