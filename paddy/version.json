@@ -1,5 +1,5 @@
 {
-  "version": "2.53.0",
+  "version": "2.53.1",
   "url": "https://github.com/NongfookZ/homebrew-paddy/releases/latest",
-  "notes": "หน้าตาใหม่ทุกหน้า ใช้ได้ทั้ง 7 ธีม แก้การ์ดที่ชื่อคลิปซ้ำกัน และ Export still ในขั้นตอนอัตโนมัติได้ภาพตรงเฟรม"
+  "notes": "รูปเล็กในรายการ Album ของ Export Still และใน Grab Still ใหม่ พร้อมหน้าตาใหม่ทุกหน้าจาก 2.53.0"
 }
