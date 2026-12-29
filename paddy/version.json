@@ -1,5 +1,5 @@
 {
-  "version": "2.54.0",
+  "version": "2.55.0",
   "url": "https://github.com/NongfookZ/homebrew-paddy/releases/latest",
-  "notes": "เลือกไอคอนโปรแกรมได้ 19 แบบ ที่ Settings › ทั่วไป › ไอคอนโปรแกรม"
+  "notes": "หน้าอัตโนมัติ: Export still เฉพาะภาพที่คุณ Grab เอง ตอนการ์ดเริ่ม Render และมีปุ่ม Export เอง"
 }
