@@ -1,5 +1,5 @@
 {
-  "version": "2.52.0",
+  "version": "2.53.0",
   "url": "https://github.com/NongfookZ/homebrew-paddy/releases/latest",
-  "notes": "หน้า Slate ใหม่ อ่าน Scene / Shot / Take จากป้ายในคลิป ใส่ลง Metadata ใน Resolve และค้นหาแล้วเลื่อน Playhead ไปที่คลิปได้"
+  "notes": "หน้าตาใหม่ทุกหน้า ใช้ได้ทั้ง 7 ธีม แก้การ์ดที่ชื่อคลิปซ้ำกัน และ Export still ในขั้นตอนอัตโนมัติได้ภาพตรงเฟรม"
 }
